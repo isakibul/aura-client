@@ -59,22 +59,6 @@ function OrdersIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-function ShieldIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-    </svg>
-  );
-}
-
 function LogoutIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg
@@ -260,17 +244,6 @@ export function Navbar() {
                       <OrdersIcon className="h-4 w-4 text-slate-400" />
                       <span>My Orders</span>
                     </Link>
-
-                    {user.role === "ADMIN" && (
-                      <Link
-                        href="/admin"
-                        onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-amber-200 hover:bg-amber-500/10 transition-colors"
-                      >
-                        <ShieldIcon className="h-4 w-4 text-amber-400" />
-                        <span>Admin Console</span>
-                      </Link>
-                    )}
                   </div>
 
                   <div className="mt-1.5 border-t border-white/10 pt-1.5">

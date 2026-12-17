@@ -81,26 +81,3 @@ export type UserProfile = {
   createdAt?: string;
   updatedAt?: string;
 };
-
-export type AccountStatus = "PENDING" | "ACTIVE" | "INACTIVE" | "SUSPENDED";
-
-export type AdminUserRecord = {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-  status: AccountStatus;
-  verified: boolean;
-  createdAt: string;
-  updatedAt?: string;
-};
-
-export type EmailRecord = {
-  id: string;
-  recipient: string;
-  subject: string;
-  body: string;
-  source?: string | null;
-  sentAt?: string;
-  createdAt?: string;
-};

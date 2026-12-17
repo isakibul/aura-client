@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import {
-  AdminPageSkeleton,
   AuthCardSkeleton,
   CartPageSkeleton,
   CheckoutPageSkeleton,
@@ -26,7 +25,6 @@ export default function Loading() {
   if (pathname?.startsWith("/orders/")) return <OrderDetailsSkeleton />;
   if (pathname?.startsWith("/products/")) return <ProductDetailsSkeleton />;
   if (pathname === "/profile") return <ProfilePageSkeleton />;
-  if (pathname?.startsWith("/admin")) return <AdminPageSkeleton />;
 
   return <HomePageSkeleton />;
 }
