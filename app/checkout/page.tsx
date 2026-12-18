@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { CheckoutPageSkeleton } from "@/components/page-skeletons";
+import { Badge, btnPrimaryCls, inputCls } from "@/components/ui";
 import { useCart } from "@/context/cart-context";
 import { useToast } from "@/context/toast-context";
 import { ApiError, apiRequest, tokenStorage } from "@/lib/api";
@@ -62,7 +63,9 @@ export default function CheckoutPage() {
       if (missing.length === 0) return;
 
       const results = await Promise.allSettled(
-        missing.map((item) => apiRequest<Product>(`/products/${item.productId}`)),
+        missing.map((item) =>
+          apiRequest<Product>(`/products/${item.productId}`),
+        ),
       );
       if (!active) return;
 
@@ -105,7 +108,6 @@ export default function CheckoutPage() {
 
     setPlacing(true);
     try {
-      // Sync shipping profile before checkout
       const profilePayload = {
         name: name.trim() || user.name,
         ...(address.trim() ? { address: address.trim() } : {}),
@@ -157,15 +159,10 @@ export default function CheckoutPage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
-        <p className="font-mono text-sm text-slate-400 mb-4">
-          SIGN IN TO COMPLETE CHECKOUT
-        </p>
-        <Link
-          href="/login"
-          className="inline-block rounded-xl border border-amber-500/40 bg-amber-500/15 px-5 py-2.5 font-mono text-xs text-amber-200"
-        >
-          SIGN IN →
+      <div className="mx-auto max-w-4xl px-4 py-20 text-center space-y-4">
+        <p className="text-sm text-text-muted">Sign in to complete checkout.</p>
+        <Link href="/login" className={btnPrimaryCls}>
+          Sign in
         </Link>
       </div>
     );
@@ -173,15 +170,10 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
-        <p className="font-mono text-sm text-slate-400 mb-4">
-          YOUR BAG IS EMPTY
-        </p>
-        <Link
-          href="/"
-          className="inline-block rounded-xl border border-amber-500/40 bg-amber-500/15 px-5 py-2.5 font-mono text-xs text-amber-200"
-        >
-          RETURN TO SHOP →
+      <div className="mx-auto max-w-4xl px-4 py-20 text-center space-y-4">
+        <p className="text-sm text-text-muted">Your bag is empty.</p>
+        <Link href="/" className={btnPrimaryCls}>
+          Return to shop
         </Link>
       </div>
     );
@@ -190,37 +182,37 @@ export default function CheckoutPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
       <div className="mb-8">
-        <p className="font-mono text-xs text-amber-400 mb-1">
-          CHECKOUT · REVIEW &amp; CONFIRM
+        <h1 className="text-2xl font-semibold tracking-tight text-text">
+          Checkout
+        </h1>
+        <p className="mt-1 text-sm text-text-muted">
+          Confirm your delivery details and complete your order.
         </p>
-        <h1 className="text-3xl font-bold text-white">Checkout</h1>
       </div>
 
       <form
         onSubmit={(e) => void handlePlaceOrder(e)}
         className="grid gap-8 lg:grid-cols-12"
       >
-        <div className="card-surface rounded-2xl p-6 space-y-5 lg:col-span-7">
-          <div className="font-mono text-xs text-amber-400">
-            SHIPPING DETAILS
-          </div>
+        <div className="rounded-xl border border-border bg-surface p-6 shadow-2xs space-y-5 lg:col-span-7">
+          <h2 className="text-sm font-semibold text-text">Shipping Details</h2>
 
-          <div>
-            <label className="block font-mono text-xs text-slate-400 mb-1.5">
-              RECIPIENT NAME
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-text-muted">
+              Recipient name
             </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2.5 text-sm text-white focus:border-amber-400/50 focus:outline-none"
+              className={inputCls}
             />
           </div>
 
-          <div>
-            <label className="block font-mono text-xs text-slate-400 mb-1.5">
-              DELIVERY ADDRESS
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-text-muted">
+              Delivery address
             </label>
             <input
               type="text"
@@ -228,13 +220,13 @@ export default function CheckoutPage() {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="123 Main St, City, Country"
-              className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2.5 text-sm text-white focus:border-amber-400/50 focus:outline-none"
+              className={inputCls}
             />
           </div>
 
-          <div>
-            <label className="block font-mono text-xs text-slate-400 mb-1.5">
-              PHONE NUMBER
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-text-muted">
+              Phone number
             </label>
             <input
               type="text"
@@ -242,48 +234,44 @@ export default function CheckoutPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+1 555 0100"
-              className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2.5 text-sm text-white focus:border-amber-400/50 focus:outline-none"
+              className={inputCls}
             />
           </div>
 
-          <div className="rounded-xl border border-white/5 bg-[#080a10] p-4 font-mono text-xs text-slate-400">
+          <div className="rounded-lg border border-border bg-surface-muted/60 px-4 py-3 text-xs text-text-muted">
             Confirmation email will be sent to{" "}
-            <span className="text-amber-300">{user.email}</span>
+            <strong className="font-mono text-text">{user.email}</strong>
           </div>
 
-          <div className="space-y-3 border-t border-white/10 pt-5">
-            <div className="font-mono text-xs text-amber-400">
-              PAYMENT METHOD
-            </div>
+          <div className="space-y-3 border-t border-border pt-5">
+            <h2 className="text-sm font-semibold text-text">Payment Method</h2>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="relative flex cursor-pointer items-start gap-3 rounded-xl border border-amber-500/50 bg-amber-500/10 p-4 transition-all">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-accent bg-accent-soft/60 p-4">
                 <input
                   type="radio"
                   name="paymentMethod"
                   value="COD"
                   checked={paymentMethod === "COD"}
                   readOnly
-                  className="mt-1 accent-amber-400"
+                  className="mt-1 accent-accent"
                 />
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-white">
+                    <span className="text-sm font-semibold text-text">
                       Cash on Delivery
                     </span>
-                    <span className="rounded border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[9px] text-emerald-300">
-                      COD
-                    </span>
+                    <Badge tone="success">COD</Badge>
                   </div>
-                  <p className="text-xs text-slate-400">
-                    Pay in cash when your order is delivered.
+                  <p className="text-xs text-text-muted">
+                    Pay in cash when your order arrives.
                   </p>
                 </div>
               </label>
 
               <div
                 aria-disabled="true"
-                className="relative flex cursor-not-allowed items-start gap-3 rounded-xl border border-white/10 bg-[#080a10]/70 p-4 opacity-55"
+                className="flex cursor-not-allowed items-start gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 opacity-60"
               >
                 <input
                   type="radio"
@@ -294,14 +282,12 @@ export default function CheckoutPage() {
                 />
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-slate-300">
+                    <span className="text-sm font-semibold text-text-muted">
                       Online Payment
                     </span>
-                    <span className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[9px] text-slate-400">
-                      UNAVAILABLE
-                    </span>
+                    <Badge>Soon</Badge>
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-text-subtle">
                     Cards &amp; instant checkout coming soon.
                   </p>
                 </div>
@@ -311,12 +297,12 @@ export default function CheckoutPage() {
         </div>
 
         <div className="lg:col-span-5">
-          <div className="card-surface rounded-2xl p-6 space-y-5">
-            <div className="font-mono text-xs text-amber-400">
-              ORDER ITEMS ({items.length})
-            </div>
+          <div className="rounded-xl border border-border bg-surface p-6 shadow-2xs space-y-5 sticky top-24">
+            <h2 className="text-sm font-semibold text-text">
+              Order Summary ({items.length})
+            </h2>
 
-            <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+            <div className="space-y-3 max-h-64 overflow-y-auto pr-1 divide-y divide-border">
               {items.map((item) => {
                 const product = productMap[item.productId];
                 const price = product ? Number(product.price) : 0;
@@ -324,17 +310,17 @@ export default function CheckoutPage() {
                 return (
                   <div
                     key={item.productId}
-                    className="flex items-center justify-between text-sm border-b border-white/5 pb-2.5"
+                    className="flex items-center justify-between text-sm pt-2.5 first:pt-0"
                   >
-                    <div>
-                      <div className="font-medium text-white">
+                    <div className="min-w-0 pr-3">
+                      <div className="truncate font-medium text-text">
                         {product?.name || item.productId}
                       </div>
-                      <div className="font-mono text-xs text-slate-500">
-                        Qty {item.quantity} × ${price.toFixed(2)}
+                      <div className="font-mono text-xs text-text-subtle">
+                        {item.quantity} × ${price.toFixed(2)}
                       </div>
                     </div>
-                    <div className="font-mono text-amber-300">
+                    <div className="font-mono font-medium text-text tabular-nums">
                       ${(price * item.quantity).toFixed(2)}
                     </div>
                   </div>
@@ -342,24 +328,26 @@ export default function CheckoutPage() {
               })}
             </div>
 
-            <div className="space-y-2 border-t border-white/10 pt-4 text-sm">
-              <div className="flex justify-between text-slate-400">
+            <div className="space-y-2 border-t border-border pt-4 text-sm">
+              <div className="flex justify-between text-text-muted">
                 <span>Subtotal</span>
-                <span className="font-mono">${subtotal.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between text-slate-400">
-                <span>Express Shipping</span>
-                <span className="font-mono text-emerald-400">FREE</span>
-              </div>
-              <div className="flex justify-between text-slate-400">
-                <span>Payment</span>
-                <span className="font-mono text-amber-200">
-                  Cash on Delivery (COD)
+                <span className="font-mono text-text tabular-nums">
+                  ${subtotal.toFixed(2)}
                 </span>
               </div>
-              <div className="flex justify-between text-white font-bold text-base pt-2 border-t border-white/10">
+              <div className="flex justify-between text-text-muted">
+                <span>Shipping</span>
+                <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                  Free
+                </span>
+              </div>
+              <div className="flex justify-between text-text-muted">
+                <span>Payment</span>
+                <span className="text-text">Cash on Delivery</span>
+              </div>
+              <div className="flex justify-between text-text font-semibold text-base pt-2.5 border-t border-border">
                 <span>Total</span>
-                <span className="font-mono text-amber-300">
+                <span className="font-mono tabular-nums">
                   ${subtotal.toFixed(2)}
                 </span>
               </div>
@@ -368,9 +356,9 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={placing}
-              className="glow-amber w-full rounded-xl border border-amber-500/45 bg-amber-500/20 py-3 font-mono text-xs font-semibold text-amber-100 hover:bg-amber-500/30 disabled:opacity-40 cursor-pointer"
+              className={`${btnPrimaryCls} w-full py-2.5`}
             >
-              {placing ? "PLACING ORDER..." : "PLACE ORDER (COD) →"}
+              {placing ? "Placing order..." : "Place order (COD)"}
             </button>
           </div>
         </div>

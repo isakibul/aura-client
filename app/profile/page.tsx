@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { ProfileCardsSkeleton } from "@/components/page-skeletons";
+import { Badge, btnPrimaryCls, inputCls } from "@/components/ui";
 import { useToast } from "@/context/toast-context";
 import { ApiError, apiRequest } from "@/lib/api";
 import { UserProfile } from "@/lib/types";
@@ -44,7 +45,9 @@ export default function ProfilePage() {
           setName(user.name);
         } else {
           showToast(
-            error instanceof ApiError ? error.message : "Failed to load profile",
+            error instanceof ApiError
+              ? error.message
+              : "Failed to load profile",
             "error",
           );
         }
@@ -110,7 +113,9 @@ export default function ProfilePage() {
       showToast("Password updated", "success");
     } catch (error) {
       showToast(
-        error instanceof ApiError ? error.message : "Failed to change password",
+        error instanceof ApiError
+          ? error.message
+          : "Failed to change password",
         "error",
       );
     } finally {
@@ -120,15 +125,12 @@ export default function ProfilePage() {
 
   if (!authLoading && !user) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
-        <p className="font-mono text-sm text-slate-400 mb-4">
-          SIGN IN TO MANAGE YOUR PROFILE
+      <div className="mx-auto max-w-4xl px-4 py-20 text-center space-y-4">
+        <p className="text-sm text-text-muted">
+          Sign in to manage your profile.
         </p>
-        <Link
-          href="/login"
-          className="inline-block rounded-xl border border-amber-500/40 bg-amber-500/15 px-5 py-2.5 font-mono text-xs text-amber-200"
-        >
-          ⚡ CONNECT
+        <Link href="/login" className={btnPrimaryCls}>
+          Sign in
         </Link>
       </div>
     );
@@ -137,10 +139,12 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 space-y-8">
       <div>
-        <p className="font-mono text-xs text-amber-400 mb-1">
-          03 · IDENTITY & PROFILE
+        <h1 className="text-2xl font-semibold tracking-tight text-text">
+          Account Settings
+        </h1>
+        <p className="mt-1 text-sm text-text-muted">
+          Manage your profile information and account password.
         </p>
-        <h1 className="text-3xl font-bold text-white">Account Settings</h1>
       </div>
 
       {loading ? (
@@ -149,101 +153,95 @@ export default function ProfilePage() {
         <div className="grid gap-6 md:grid-cols-2">
           <form
             onSubmit={(e) => void handleSaveProfile(e)}
-            className="card-surface rounded-2xl p-6 space-y-4"
+            className="rounded-xl border border-border bg-surface p-6 shadow-2xs space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-mono text-xs text-amber-400">
-                USER PROFILE
-              </h2>
-              <span className="rounded border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-300">
-                {user?.role}
-              </span>
+              <h2 className="text-sm font-semibold text-text">Profile</h2>
+              <Badge>{user?.role}</Badge>
             </div>
 
-            <div>
-              <label className="block font-mono text-xs text-slate-400 mb-1">
-                EMAIL
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-text-muted">
+                Email
               </label>
               <input
                 type="email"
                 disabled
                 value={user?.email || ""}
-                className="w-full rounded-xl border border-white/5 bg-[#080a10]/60 px-4 py-2 text-sm text-slate-400"
+                className={`${inputCls} bg-surface-muted/60 text-text-subtle cursor-not-allowed`}
               />
             </div>
 
-            <div>
-              <label className="block font-mono text-xs text-slate-400 mb-1">
-                NAME
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-text-muted">
+                Full name
               </label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2 text-sm text-white focus:border-amber-400/50 focus:outline-none"
+                className={inputCls}
               />
             </div>
 
-            <div>
-              <label className="block font-mono text-xs text-slate-400 mb-1">
-                ADDRESS
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-text-muted">
+                Address
               </label>
               <input
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="123 Main St"
-                className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2 text-sm text-white focus:border-amber-400/50 focus:outline-none"
+                className={inputCls}
               />
             </div>
 
-            <div>
-              <label className="block font-mono text-xs text-slate-400 mb-1">
-                PHONE
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-text-muted">
+                Phone
               </label>
               <input
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+1 555 0100"
-                className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2 text-sm text-white focus:border-amber-400/50 focus:outline-none"
+                className={inputCls}
               />
             </div>
 
             <button
               type="submit"
               disabled={savingProfile}
-              className="glow-amber w-full rounded-xl border border-amber-500/45 bg-amber-500/20 py-2.5 font-mono text-xs font-semibold text-amber-100 hover:bg-amber-500/30 disabled:opacity-40 cursor-pointer"
+              className={`${btnPrimaryCls} w-full py-2.5`}
             >
-              {savingProfile ? "SAVING..." : "SAVE PROFILE"}
+              {savingProfile ? "Saving..." : "Save profile"}
             </button>
           </form>
 
           <form
             onSubmit={(e) => void handleChangePassword(e)}
-            className="card-surface rounded-2xl p-6 space-y-4 self-start"
+            className="rounded-xl border border-border bg-surface p-6 shadow-2xs space-y-4 self-start"
           >
-            <h2 className="font-mono text-xs text-rose-400">
-              CHANGE PASSWORD
-            </h2>
+            <h2 className="text-sm font-semibold text-text">Change Password</h2>
 
-            <div>
-              <label className="block font-mono text-xs text-slate-400 mb-1">
-                CURRENT PASSWORD
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-text-muted">
+                Current password
               </label>
               <input
                 type="password"
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2 text-sm text-white focus:border-rose-400/50 focus:outline-none"
+                className={inputCls}
               />
             </div>
 
-            <div>
-              <label className="block font-mono text-xs text-slate-400 mb-1">
-                NEW PASSWORD (MIN 8 CHARS)
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-text-muted">
+                New password (min 8 chars)
               </label>
               <input
                 type="password"
@@ -251,16 +249,16 @@ export default function ProfilePage() {
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2 text-sm text-white focus:border-rose-400/50 focus:outline-none"
+                className={inputCls}
               />
             </div>
 
             <button
               type="submit"
               disabled={savingPw}
-              className="glow-coral w-full rounded-xl border border-rose-500/40 bg-rose-500/15 py-2.5 font-mono text-xs font-semibold text-rose-100 hover:bg-rose-500/25 disabled:opacity-40 cursor-pointer"
+              className={`${btnPrimaryCls} w-full py-2.5`}
             >
-              {savingPw ? "UPDATING..." : "UPDATE PASSWORD"}
+              {savingPw ? "Updating..." : "Update password"}
             </button>
           </form>
         </div>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ProductDetailsSkeleton } from "@/components/page-skeletons";
+import { Badge, btnPrimaryCls, btnSecondaryCls } from "@/components/ui";
 import { useCart } from "@/context/cart-context";
 import { useToast } from "@/context/toast-context";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -65,21 +66,14 @@ export default function ProductDetailsPage() {
     }
   };
 
-  if (loading) {
-    return <ProductDetailsSkeleton />;
-  }
+  if (loading) return <ProductDetailsSkeleton />;
 
   if (!product) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
-        <p className="font-mono text-sm text-slate-400 mb-4">
-          PRODUCT NOT FOUND
-        </p>
-        <Link
-          href="/"
-          className="inline-block rounded-xl border border-amber-500/40 bg-amber-500/15 px-5 py-2.5 font-mono text-xs text-amber-200"
-        >
-          ← BACK TO SHOP
+      <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 space-y-4">
+        <h1 className="text-lg font-semibold text-text">Product not found</h1>
+        <Link href="/" className={btnSecondaryCls}>
+          ← Back to shop
         </Link>
       </div>
     );
@@ -88,17 +82,17 @@ export default function ProductDetailsPage() {
   const stock = product.stock ?? 0;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <Link
         href="/"
-        className="inline-flex items-center gap-2 font-mono text-xs text-slate-400 hover:text-amber-300 mb-6"
+        className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text mb-6 transition-colors"
       >
-        ← SHOP / {product.name.toUpperCase()}
+        ← Back to catalog
       </Link>
 
-      <div className="card-surface rounded-2xl p-6 sm:p-8 space-y-8">
-        {product.imageUrl && (
-          <div className="relative h-72 sm:h-96 w-full overflow-hidden rounded-xl border border-white/10 bg-[#080a10]">
+      <div className="grid gap-10 lg:grid-cols-12 items-start">
+        <div className="lg:col-span-6 overflow-hidden rounded-2xl border border-border bg-surface-muted aspect-square relative">
+          {product.imageUrl ? (
             <Image
               src={product.imageUrl}
               alt={product.name}
@@ -106,64 +100,44 @@ export default function ProductDetailsPage() {
               unoptimized
               className="object-cover"
             />
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-xs text-amber-300">
-            SKU: {product.sku}
-          </span>
-          <span
-            className={`rounded-full border px-3 py-1 font-mono text-xs ${
-              stock > 0
-                ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
-                : "border-rose-500/35 bg-rose-500/10 text-rose-300"
-            }`}
-          >
-            {stock > 0 ? `${stock} UNITS IN STOCK` : "OUT OF STOCK"}
-          </span>
+          ) : (
+            <div className="flex h-full items-center justify-center font-mono text-sm text-text-subtle">
+              {product.sku}
+            </div>
+          )}
         </div>
 
-        <div>
-          <h1 className="text-3xl font-bold text-white mb-3">{product.name}</h1>
-          <p className="text-slate-400 leading-relaxed">
-            {product.description || "Precision-crafted essential ready to ship."}
-          </p>
-        </div>
+        <div className="lg:col-span-6 space-y-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="neutral">{product.sku}</Badge>
+            <Badge tone={stock > 0 ? "success" : "danger"}>
+              {stock > 0 ? `${stock} in stock` : "Out of stock"}
+            </Badge>
+          </div>
 
-        <div className="grid gap-3 sm:grid-cols-3 border-y border-white/10 py-5 font-mono text-xs text-slate-400">
-          <div className="rounded-xl border border-white/5 bg-[#080a10] p-3">
-            <div className="text-amber-400 mb-1">DISPATCH</div>
-            <div>Ships within 24 hours</div>
-          </div>
-          <div className="rounded-xl border border-white/5 bg-[#080a10] p-3">
-            <div className="text-amber-400 mb-1">SHIPPING</div>
-            <div>Free express over $99</div>
-          </div>
-          <div className="rounded-xl border border-white/5 bg-[#080a10] p-3">
-            <div className="text-amber-400 mb-1">RETURNS</div>
-            <div>30-day hassle-free</div>
-          </div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div>
-            <div className="font-mono text-xs text-slate-500 mb-1">PRICE</div>
-            <div className="font-mono text-3xl font-bold text-amber-300">
+            <h1 className="text-3xl font-semibold tracking-tight text-text">
+              {product.name}
+            </h1>
+            <div className="mt-3 font-mono text-2xl font-semibold text-text tabular-nums">
               ${Number(product.price).toFixed(2)}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center rounded-xl border border-white/10 bg-[#080a10]">
+          <p className="text-sm text-text-muted leading-relaxed">
+            {product.description || "Precision-crafted essential ready to ship."}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="inline-flex items-center rounded-lg border border-border bg-surface">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="px-3.5 py-2.5 font-mono text-slate-300 hover:text-white cursor-pointer"
+                className="px-3.5 py-2.5 text-sm font-medium text-text-muted hover:text-text cursor-pointer"
               >
-                -
+                −
               </button>
-              <span className="px-4 font-mono text-sm text-white">
+              <span className="px-4 font-mono text-sm font-medium text-text tabular-nums">
                 {quantity}
               </span>
               <button
@@ -171,27 +145,44 @@ export default function ProductDetailsPage() {
                 onClick={() =>
                   setQuantity((q) => (stock > 0 ? Math.min(stock, q + 1) : q + 1))
                 }
-                className="px-3.5 py-2.5 font-mono text-slate-300 hover:text-white cursor-pointer"
+                className="px-3.5 py-2.5 text-sm font-medium text-text-muted hover:text-text cursor-pointer"
               >
                 +
               </button>
             </div>
 
             <button
+              type="button"
               onClick={() => void handleAdd(false)}
               disabled={submitting || stock <= 0 || !product.inventoryId}
-              className="rounded-xl border border-amber-500/45 bg-amber-500/15 px-5 py-2.5 font-mono text-xs font-semibold text-amber-100 hover:bg-amber-500/25 disabled:opacity-40 cursor-pointer"
+              className={`${btnSecondaryCls} flex-1 py-2.5`}
             >
-              {submitting ? "ADDING..." : "+ ADD TO BAG"}
+              {submitting ? "Adding..." : "Add to bag"}
             </button>
 
             <button
+              type="button"
               onClick={() => void handleAdd(true)}
               disabled={submitting || stock <= 0 || !product.inventoryId}
-              className="glow-amber rounded-xl border border-amber-400/60 bg-gradient-to-r from-amber-500/30 to-rose-500/25 px-5 py-2.5 font-mono text-xs font-semibold text-white hover:from-amber-500/40 hover:to-rose-500/35 disabled:opacity-40 cursor-pointer"
+              className={`${btnPrimaryCls} flex-1 py-2.5`}
             >
-              BUY NOW →
+              Buy now
             </button>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3 border-t border-border pt-6 text-xs">
+            <div className="rounded-xl border border-border bg-surface p-3.5">
+              <div className="font-semibold text-text">Fast dispatch</div>
+              <div className="mt-0.5 text-text-muted">Ships within 24 hours</div>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-3.5">
+              <div className="font-semibold text-text">Free shipping</div>
+              <div className="mt-0.5 text-text-muted">Express delivery included</div>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-3.5">
+              <div className="font-semibold text-text">Easy returns</div>
+              <div className="mt-0.5 text-text-muted">30-day return policy</div>
+            </div>
           </div>
         </div>
       </div>

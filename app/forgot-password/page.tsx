@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { btnPrimaryCls, inputCls } from "@/components/ui";
 import { useToast } from "@/context/toast-context";
 import { ApiError, apiRequest } from "@/lib/api";
 
@@ -57,20 +58,24 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
-      <div className="card-surface rounded-2xl p-7">
-        <div className="font-mono text-xs text-amber-400 mb-2">
-          PASSWORD RECOVERY
-        </div>
-        <h1 className="text-2xl font-bold text-white mb-6">
-          {step === "request" ? "Forgot Password" : "Reset Password"}
+    <div className="mx-auto max-w-sm px-4 py-16 sm:px-6 space-y-6">
+      <div className="text-center">
+        <h1 className="text-xl font-semibold tracking-tight text-text">
+          {step === "request" ? "Forgot password" : "Reset password"}
         </h1>
+        <p className="mt-1 text-sm text-text-muted">
+          {step === "request"
+            ? "We'll send a 6-digit reset code to your email."
+            : "Enter the code sent to your email and choose a new password."}
+        </p>
+      </div>
 
+      <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
         {step === "request" ? (
           <form onSubmit={(e) => void handleRequest(e)} className="space-y-4">
-            <div>
-              <label className="block font-mono text-xs text-slate-400 mb-1.5">
-                EMAIL
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-text-muted">
+                Email address
               </label>
               <input
                 type="email"
@@ -78,23 +83,23 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="ada@example.com"
-                className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2.5 text-sm text-white focus:border-amber-400/50 focus:outline-none"
+                className={inputCls}
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="glow-amber w-full rounded-xl border border-amber-500/45 bg-amber-500/20 py-3 font-mono text-xs font-semibold text-amber-100 hover:bg-amber-500/30 disabled:opacity-40 cursor-pointer"
+              className={`${btnPrimaryCls} w-full py-2.5`}
             >
-              {submitting ? "SENDING..." : "SEND RESET CODE →"}
+              {submitting ? "Sending..." : "Send reset code"}
             </button>
           </form>
         ) : (
           <form onSubmit={(e) => void handleReset(e)} className="space-y-4">
-            <div>
-              <label className="block font-mono text-xs text-slate-400 mb-1.5">
-                6-DIGIT CODE
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-text-muted">
+                6-digit code
               </label>
               <input
                 type="text"
@@ -103,13 +108,13 @@ export default function ForgotPasswordPage() {
                 maxLength={6}
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2.5 font-mono text-sm tracking-widest text-white focus:border-amber-400/50 focus:outline-none"
+                className={`${inputCls} font-mono tracking-widest`}
               />
             </div>
 
-            <div>
-              <label className="block font-mono text-xs text-slate-400 mb-1.5">
-                NEW PASSWORD
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-text-muted">
+                New password
               </label>
               <input
                 type="password"
@@ -117,23 +122,23 @@ export default function ForgotPasswordPage() {
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2.5 text-sm text-white focus:border-amber-400/50 focus:outline-none"
+                className={inputCls}
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="glow-amber w-full rounded-xl border border-amber-500/45 bg-amber-500/20 py-3 font-mono text-xs font-semibold text-amber-100 hover:bg-amber-500/30 disabled:opacity-40 cursor-pointer"
+              className={`${btnPrimaryCls} w-full py-2.5`}
             >
-              {submitting ? "UPDATING..." : "RESET PASSWORD →"}
+              {submitting ? "Updating..." : "Reset password"}
             </button>
           </form>
         )}
 
-        <div className="mt-6 border-t border-white/10 pt-5 font-mono text-xs text-slate-400">
-          <Link href="/login" className="hover:text-amber-300">
-            ← BACK TO SIGN IN
+        <div className="mt-5 border-t border-border pt-4 text-center text-xs text-text-muted">
+          <Link href="/login" className="hover:text-text transition-colors">
+            ← Back to sign in
           </Link>
         </div>
       </div>

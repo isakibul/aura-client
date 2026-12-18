@@ -30,30 +30,28 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm">
+      <div className="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`rounded-xl border px-4 py-3 text-sm backdrop-blur-md shadow-xl transition-all ${
+            className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-md transition-all ${
               toast.type === "success"
-                ? "border-emerald-500/40 bg-emerald-950/80 text-emerald-200"
+                ? "border-emerald-200 bg-emerald-50/95 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-950/90 dark:text-emerald-100"
                 : toast.type === "error"
-                  ? "border-rose-500/40 bg-rose-950/80 text-rose-200"
-                  : "border-amber-500/40 bg-[#121521]/90 text-amber-100"
+                  ? "border-rose-200 bg-rose-50/95 text-rose-900 dark:border-rose-500/30 dark:bg-rose-950/90 dark:text-rose-100"
+                  : "border-border bg-surface/95 text-text"
             }`}
           >
-            <div className="flex items-center gap-2">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  toast.type === "success"
-                    ? "bg-emerald-400"
-                    : toast.type === "error"
-                      ? "bg-rose-400"
-                      : "bg-amber-400"
-                }`}
-              />
-              <span>{toast.message}</span>
-            </div>
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                toast.type === "success"
+                  ? "bg-emerald-500"
+                  : toast.type === "error"
+                    ? "bg-rose-500"
+                    : "bg-accent"
+              }`}
+            />
+            <span>{toast.message}</span>
           </div>
         ))}
       </div>

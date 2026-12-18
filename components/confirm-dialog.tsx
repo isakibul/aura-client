@@ -14,7 +14,7 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "CONFIRM",
+  confirmLabel = "Confirm",
   loading = false,
   onConfirm,
   onCancel,
@@ -25,35 +25,32 @@ export function ConfirmDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         onClick={onCancel}
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/50 backdrop-blur-xs"
       />
-      <div className="card-surface relative z-10 w-full max-w-md rounded-2xl p-6 space-y-5">
-        <div>
-          <div className="font-mono text-[11px] text-rose-400 mb-1">
-            CONFIRM ACTION
-          </div>
-          <h3 className="text-lg font-bold text-white">{title}</h3>
-          <p className="mt-2 text-sm text-slate-400 leading-relaxed">
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl space-y-5">
+        <div className="space-y-1.5">
+          <h3 className="text-base font-semibold text-text">{title}</h3>
+          <p className="text-sm text-text-muted leading-relaxed">
             {description}
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-white/10">
+        <div className="flex items-center justify-end gap-2 pt-2">
           <button
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 font-mono text-xs text-slate-300 hover:text-white cursor-pointer"
+            className="rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium text-text hover:bg-surface-hover transition-colors cursor-pointer"
           >
-            CANCEL
+            Cancel
           </button>
           <button
             type="button"
             disabled={loading}
             onClick={onConfirm}
-            className="rounded-xl border border-rose-500/45 bg-rose-500/20 px-4 py-2 font-mono text-xs font-semibold text-rose-200 hover:bg-rose-500/30 disabled:opacity-40 cursor-pointer"
+            className="rounded-lg bg-rose-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50 transition-colors cursor-pointer"
           >
-            {loading ? "WORKING..." : confirmLabel}
+            {loading ? "Working..." : confirmLabel}
           </button>
         </div>
       </div>

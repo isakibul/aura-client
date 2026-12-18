@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { btnPrimaryCls, inputCls } from "@/components/ui";
 import { useToast } from "@/context/toast-context";
 import { ApiError, apiRequest } from "@/lib/api";
 
@@ -62,19 +63,21 @@ export default function VerifyEmailPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
-      <div className="card-surface rounded-2xl p-7">
-        <div className="font-mono text-xs text-amber-400 mb-2">
-          VERIFY EMAIL
-        </div>
-        <h1 className="text-2xl font-bold text-white mb-6">
-          Enter 6-Digit Code
+    <div className="mx-auto max-w-sm px-4 py-16 sm:px-6 space-y-6">
+      <div className="text-center">
+        <h1 className="text-xl font-semibold tracking-tight text-text">
+          Verify your email
         </h1>
+        <p className="mt-1 text-sm text-text-muted">
+          Enter the 6-digit verification code we sent to your inbox.
+        </p>
+      </div>
 
+      <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
         <form onSubmit={(e) => void handleVerify(e)} className="space-y-4">
-          <div>
-            <label className="block font-mono text-xs text-slate-400 mb-1.5">
-              EMAIL
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-text-muted">
+              Email address
             </label>
             <input
               type="email"
@@ -82,13 +85,13 @@ export default function VerifyEmailPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="ada@example.com"
-              className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2.5 text-sm text-white focus:border-amber-400/50 focus:outline-none"
+              className={inputCls}
             />
           </div>
 
-          <div>
-            <label className="block font-mono text-xs text-slate-400 mb-1.5">
-              VERIFICATION CODE
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-text-muted">
+              Verification code
             </label>
             <input
               type="text"
@@ -98,30 +101,30 @@ export default function VerifyEmailPage() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="123456"
-              className="w-full rounded-xl border border-white/10 bg-[#080a10] px-4 py-2.5 font-mono text-sm tracking-widest text-white focus:border-amber-400/50 focus:outline-none"
+              className={`${inputCls} font-mono tracking-widest`}
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="glow-amber w-full rounded-xl border border-amber-500/45 bg-amber-500/20 py-3 font-mono text-xs font-semibold text-amber-100 hover:bg-amber-500/30 disabled:opacity-40 cursor-pointer"
+            className={`${btnPrimaryCls} w-full py-2.5`}
           >
-            {submitting ? "VERIFYING..." : "VERIFY EMAIL →"}
+            {submitting ? "Verifying..." : "Verify email"}
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5 font-mono text-xs text-slate-400">
+        <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-xs text-text-muted">
           <button
             type="button"
             disabled={resending}
             onClick={() => void handleResend()}
-            className="hover:text-amber-300 cursor-pointer"
+            className="font-medium text-accent-text hover:underline cursor-pointer"
           >
-            {resending ? "SENDING..." : "RESEND CODE"}
+            {resending ? "Sending..." : "Resend code"}
           </button>
-          <Link href="/login" className="hover:text-amber-300">
-            BACK TO SIGN IN
+          <Link href="/login" className="hover:text-text transition-colors">
+            Back to sign in
           </Link>
         </div>
       </div>

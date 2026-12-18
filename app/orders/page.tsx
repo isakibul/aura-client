@@ -3,18 +3,19 @@
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { PackageIcon } from "@/components/icons";
 import { OrdersRowsSkeleton } from "@/components/page-skeletons";
+import {
+  Badge,
+  EmptyState,
+  btnPrimaryCls,
+  btnSecondaryCls,
+  selectCls,
+  statusTone,
+} from "@/components/ui";
 import { useToast } from "@/context/toast-context";
 import { ApiError, apiRequest } from "@/lib/api";
 import { Order, OrderStatus, PaginationMeta } from "@/lib/types";
-
-const statusStyle: Record<string, string> = {
-  PENDING: "border-amber-500/35 bg-amber-500/10 text-amber-300",
-  CONFIRMED: "border-sky-500/35 bg-sky-500/10 text-sky-300",
-  SHIPPED: "border-indigo-500/35 bg-indigo-500/10 text-indigo-300",
-  DELIVERED: "border-emerald-500/35 bg-emerald-500/10 text-emerald-300",
-  CANCELLED: "border-rose-500/35 bg-rose-500/10 text-rose-300",
-};
 
 const FILTERS: ("ALL" | OrderStatus)[] = [
   "ALL",
@@ -45,9 +46,7 @@ export default function OrdersPage() {
       try {
         const res = await apiRequest<{ data: Order[]; meta?: PaginationMeta }>(
           `/orders?page=${page}&limit=10`,
-          {
-            auth: true,
-          },
+          { auth: true },
         );
         if (active) {
           setOrders(res.data || []);
@@ -84,15 +83,10 @@ export default function OrdersPage() {
 
   if (!authLoading && !user) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
-        <p className="font-mono text-sm text-slate-400 mb-4">
-          SIGN IN TO VIEW YOUR ORDERS
-        </p>
-        <Link
-          href="/login"
-          className="inline-block rounded-xl border border-amber-500/40 bg-amber-500/15 px-5 py-2.5 font-mono text-xs text-amber-200"
-        >
-          SIGN IN
+      <div className="mx-auto max-w-4xl px-4 py-20 text-center space-y-4">
+        <p className="text-sm text-text-muted">Sign in to view your orders.</p>
+        <Link href="/login" className={btnPrimaryCls}>
+          Sign in
         </Link>
       </div>
     );
@@ -102,75 +96,69 @@ export default function OrdersPage() {
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-xs text-amber-400 mb-1">
-            02 · ORDER HISTORY
+          <h1 className="text-2xl font-semibold tracking-tight text-text">
+            My Orders
+          </h1>
+          <p className="mt-1 text-sm text-text-muted">
+            Track status and review past purchases.
           </p>
-          <h1 className="text-3xl font-bold text-white">My Orders</h1>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
-          {FILTERS.map((status) => (
-            <button
-              key={status}
-              onClick={() => setStatusFilter(status)}
-              className={`rounded-lg border px-3 py-1.5 cursor-pointer transition-colors ${
-                statusFilter === status
-                  ? "border-amber-500/45 bg-amber-500/20 text-amber-200"
-                  : "border-white/10 bg-white/5 text-slate-400 hover:text-white"
-              }`}
-            >
-              {status}
-            </button>
+        <select
+          value={statusFilter}
+          onChange={(e) =>
+            setStatusFilter(e.target.value as "ALL" | OrderStatus)
+          }
+          className={selectCls}
+        >
+          {FILTERS.map((s) => (
+            <option key={s} value={s}>
+              {s === "ALL" ? "All statuses" : s}
+            </option>
           ))}
-        </div>
+        </select>
       </div>
 
       {loading ? (
         <OrdersRowsSkeleton count={4} />
       ) : filteredOrders.length === 0 ? (
-        <div className="card-surface rounded-2xl p-12 text-center">
-          <p className="font-mono text-sm text-slate-400 mb-4">
-            {statusFilter === "ALL"
-              ? "NO ORDERS FOUND"
-              : `NO ${statusFilter} ORDERS`}
-          </p>
-          <Link
-            href="/"
-            className="inline-block rounded-xl border border-amber-500/40 bg-amber-500/15 px-5 py-2.5 font-mono text-xs text-amber-200"
-          >
-            START SHOPPING →
-          </Link>
-        </div>
+        <EmptyState
+          icon={<PackageIcon className="h-5 w-5" />}
+          title={
+            statusFilter === "ALL"
+              ? "No orders yet"
+              : `No ${statusFilter.toLowerCase()} orders`
+          }
+          description="Your completed orders will appear here."
+          action={
+            <Link href="/" className={btnPrimaryCls}>
+              Start shopping
+            </Link>
+          }
+        />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {filteredOrders.map((order) => (
             <Link
               key={order.id}
               href={`/orders/${order.id}`}
-              className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl p-5 transition-all"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-2xs hover:border-border-strong hover:shadow-xs transition-all"
             >
               <div>
-                <div className="font-mono text-xs text-amber-400 mb-1">
-                  ORDER · {order.id}
+                <div className="font-mono text-xs font-medium text-accent-text">
+                  Order #{order.id}
                 </div>
-                <div className="text-sm text-slate-300">
-                  {order.orderItems?.length || 0} item(s) •{" "}
+                <div className="mt-1 text-xs text-text-muted">
+                  {order.orderItems?.length || 0} item
+                  {(order.orderItems?.length || 0) === 1 ? "" : "s"} ·{" "}
                   {new Date(order.createdAt).toLocaleString()}
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[10px] text-slate-300">
-                  COD
-                </span>
-                <span
-                  className={`rounded-full border px-3 py-1 font-mono text-[11px] ${
-                    statusStyle[order.status] || "border-white/15 text-slate-300"
-                  }`}
-                >
-                  {order.status}
-                </span>
-                <span className="font-mono text-lg font-bold text-white">
+                <Badge>COD</Badge>
+                <Badge tone={statusTone(order.status)}>{order.status}</Badge>
+                <span className="font-mono text-base font-semibold text-text tabular-nums w-24 text-right">
                   ${Number(order.grandTotal).toFixed(2)}
                 </span>
               </div>
@@ -180,23 +168,26 @@ export default function OrdersPage() {
       )}
 
       {meta && meta.totalPages > 1 && (
-        <div className="mt-8 flex items-center justify-center gap-3 font-mono text-xs">
+        <div className="mt-8 flex items-center justify-center gap-3 text-xs text-text-muted">
           <button
+            type="button"
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-slate-300 disabled:opacity-40 cursor-pointer"
+            className={btnSecondaryCls}
           >
-            ← PREV
+            Previous
           </button>
-          <span className="text-slate-400">
-            PAGE {meta.page} / {meta.totalPages}
+          <span>
+            Page <strong className="text-text">{meta.page}</strong> of{" "}
+            <strong className="text-text">{meta.totalPages}</strong>
           </span>
           <button
+            type="button"
             disabled={page >= meta.totalPages}
             onClick={() => setPage((p) => p + 1)}
-            className="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-slate-300 disabled:opacity-40 cursor-pointer"
+            className={btnSecondaryCls}
           >
-            NEXT →
+            Next
           </button>
         </div>
       )}

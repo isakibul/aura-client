@@ -4,96 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
+import {
+  ChevronDownIcon,
+  LogOutIcon,
+  PackageIcon,
+  ShoppingBagIcon,
+  UserIcon,
+} from "@/components/icons";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useCart } from "@/context/cart-context";
-
-function BagIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-      <path d="M3 6h18" />
-      <path d="M16 10a4 4 0 0 1-8 0" />
-    </svg>
-  );
-}
-
-function UserIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="12" cy="8" r="4" />
-      <path d="M20 21a8 8 0 0 0-16 0" />
-    </svg>
-  );
-}
-
-function OrdersIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-      <path d="m3.3 7 8.7 5 8.7-5" />
-      <path d="M12 22V12" />
-    </svg>
-  );
-}
-
-function LogoutIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <polyline points="16 17 21 12 16 7" />
-      <line x1="21" x2="9" y1="12" y2="12" />
-    </svg>
-  );
-}
-
-function ChevronIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-200 ${
-        open ? "rotate-180 text-amber-300" : ""
-      }`}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
 
 const getInitials = (name: string) =>
   name
@@ -120,11 +39,9 @@ export function Navbar() {
         setMenuOpen(false);
       }
     };
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
-
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
@@ -134,56 +51,63 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#090b13]/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="relative h-9 w-9 overflow-hidden rounded-xl border border-amber-400/35 bg-[#090b13] shadow-[0_0_20px_-4px_rgba(245,158,11,0.6)]">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+        <div className="flex items-center gap-8">
+          <Link href="/" className="flex items-center gap-2.5 group">
             <Image
               src="/logo.jpg"
-              alt="Nexa Store logo"
-              fill
+              alt="Aura Shop"
+              width={32}
+              height={32}
               priority
               unoptimized
-              className="object-cover"
+              className="h-8 w-8 rounded-lg object-cover ring-1 ring-border"
             />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-base font-semibold tracking-tight text-white group-hover:text-amber-300 transition-colors leading-none">
-              nexa.store
+            <span className="text-base font-semibold tracking-tight text-text">
+              Aura Shop
             </span>
-            <span className="font-mono text-[9px] tracking-widest text-slate-500 mt-0.5">
-              ESSENTIALS &amp; TECH
-            </span>
-          </div>
-        </Link>
+          </Link>
 
-        {/* Right Actions: Cart + Profile Dropdown */}
-        <div className="flex items-center gap-2.5">
-          {/* Cart Icon Button with Corner Badge */}
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-text-muted">
+            <Link href="/" className="hover:text-text transition-colors">
+              Shop
+            </Link>
+            <Link href="/cart" className="hover:text-text transition-colors">
+              Bag
+            </Link>
+            {user && (
+              <Link
+                href="/orders"
+                className="hover:text-text transition-colors"
+              >
+                Orders
+              </Link>
+            )}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+
           <button
             type="button"
             onClick={openDrawer}
             aria-label="Open shopping bag"
-            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-200 hover:border-amber-400/45 hover:bg-amber-500/10 hover:text-amber-300 transition-all cursor-pointer"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-muted hover:bg-surface-hover hover:text-text transition-colors cursor-pointer"
           >
-            <BagIcon className="h-4 w-4 text-amber-400" />
-            <span
-              className={`absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold ${
-                itemCount > 0
-                  ? "bg-amber-400 text-[#07080d] shadow-[0_0_10px_rgba(245,158,11,0.7)]"
-                  : "border border-white/15 bg-[#121623] text-slate-400"
-              }`}
-            >
-              {itemCount}
-            </span>
+            <ShoppingBagIcon className="h-4 w-4" />
+            {itemCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-semibold text-white">
+                {itemCount}
+              </span>
+            )}
           </button>
 
-          {/* Profile Dropdown or Auth Buttons */}
           {status === "loading" ? (
             <div
               aria-hidden="true"
-              className="h-9 w-24 animate-pulse rounded-full border border-white/10 bg-white/[0.05]"
+              className="h-9 w-24 animate-pulse rounded-lg border border-border bg-surface-muted"
             />
           ) : user ? (
             <div ref={dropdownRef} className="relative">
@@ -192,86 +116,73 @@ export function Navbar() {
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
-                className={`inline-flex items-center gap-2.5 rounded-full border py-1 pl-1.5 pr-3 transition-all cursor-pointer ${
-                  menuOpen
-                    ? "border-amber-400/50 bg-amber-500/10"
-                    : "border-white/10 bg-white/[0.04] hover:border-white/25"
-                }`}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface pl-1.5 pr-2.5 text-sm font-medium text-text hover:bg-surface-hover transition-colors cursor-pointer"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-rose-500 font-mono text-[11px] font-bold text-[#07080d]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent text-[11px] font-semibold text-white">
                   {getInitials(user.name)}
                 </span>
-                <span className="hidden sm:inline max-w-[110px] truncate text-xs font-medium text-slate-100">
+                <span className="hidden sm:inline max-w-[100px] truncate text-xs">
                   {user.name}
                 </span>
-                <ChevronIcon open={menuOpen} />
+                <ChevronDownIcon
+                  className={`h-3.5 w-3.5 text-text-subtle transition-transform ${menuOpen ? "rotate-180" : ""}`}
+                />
               </button>
 
               {menuOpen && (
                 <div
                   role="menu"
-                  className="card-surface absolute right-0 mt-2.5 w-64 origin-top-right rounded-2xl p-2 shadow-2xl backdrop-blur-xl"
+                  className="absolute right-0 mt-2 w-60 origin-top-right rounded-xl border border-border bg-surface p-1.5 shadow-xl"
                 >
-                  <div className="rounded-xl bg-white/[0.03] px-3 py-2.5 mb-1.5 border border-white/5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-semibold text-white">
-                        {user.name}
-                      </span>
-                      <span className="rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[9px] text-amber-300">
-                        {user.role}
-                      </span>
+                  <div className="rounded-lg bg-surface-muted/70 px-3 py-2.5 mb-1">
+                    <div className="truncate text-sm font-semibold text-text">
+                      {user.name}
                     </div>
-                    <div className="truncate font-mono text-[11px] text-slate-400 mt-0.5">
+                    <div className="truncate text-xs text-text-subtle">
                       {user.email}
                     </div>
                   </div>
 
-                  <div className="space-y-0.5">
-                    <Link
-                      href="/profile"
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/5 hover:text-amber-300 transition-colors"
-                    >
-                      <UserIcon className="h-4 w-4 text-slate-400" />
-                      <span>Account Settings</span>
-                    </Link>
+                  <Link
+                    href="/profile"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-text-muted hover:bg-surface-hover hover:text-text transition-colors"
+                  >
+                    <UserIcon className="h-4 w-4" />
+                    Account Settings
+                  </Link>
+                  <Link
+                    href="/orders"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-text-muted hover:bg-surface-hover hover:text-text transition-colors"
+                  >
+                    <PackageIcon className="h-4 w-4" />
+                    My Orders
+                  </Link>
 
-                    <Link
-                      href="/orders"
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/5 hover:text-amber-300 transition-colors"
-                    >
-                      <OrdersIcon className="h-4 w-4 text-slate-400" />
-                      <span>My Orders</span>
-                    </Link>
-                  </div>
+                  <div className="my-1 border-t border-border" />
 
-                  <div className="mt-1.5 border-t border-white/10 pt-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        void signOut({ redirect: false });
-                      }}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                    >
-                      <LogoutIcon className="h-4 w-4" />
-                      <span>Sign Out</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      void signOut({ redirect: false });
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  >
+                    <LogOutIcon className="h-4 w-4" />
+                    Sign out
+                  </button>
                 </div>
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-full border border-amber-400/45 bg-gradient-to-r from-amber-500/20 to-rose-500/20 px-4 py-2 text-xs font-semibold text-amber-100 hover:from-amber-500/30 hover:to-rose-500/30 transition-all"
-              >
-                <UserIcon className="h-3.5 w-3.5 text-amber-300" />
-                <span>Sign In</span>
-              </Link>
-            </div>
+            <Link
+              href="/login"
+              className="inline-flex h-9 items-center justify-center rounded-lg bg-accent px-3.5 text-sm font-medium text-white hover:bg-accent-hover transition-colors"
+            >
+              Sign in
+            </Link>
           )}
         </div>
       </div>

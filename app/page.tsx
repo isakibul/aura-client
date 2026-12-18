@@ -3,7 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { PlusIcon, SearchIcon, ShoppingBagIcon } from "@/components/icons";
 import { HomeCatalogSkeleton } from "@/components/page-skeletons";
+import {
+  EmptyState,
+  btnPrimaryCls,
+  btnSecondaryCls,
+  inputCls,
+  selectCls,
+} from "@/components/ui";
 import { useCart } from "@/context/cart-context";
 import { useToast } from "@/context/toast-context";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -41,9 +49,10 @@ export default function HomePage() {
       setProducts(res.data || []);
       setMeta(res.meta || null);
     } catch (error) {
-      const message =
-        error instanceof ApiError ? error.message : "Failed to load products";
-      showToast(message, "error");
+      showToast(
+        error instanceof ApiError ? error.message : "Failed to load products",
+        "error",
+      );
     } finally {
       setLoading(false);
     }
@@ -87,32 +96,26 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:pt-16 lg:pb-20">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
+      {/* Hero */}
+      <section className="border-b border-border bg-surface">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-xs text-amber-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-              NEW SEASON · CURATED COLLECTION
-            </div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent-soft px-3 py-1 text-xs font-medium text-accent-text">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              New Season Collection
+            </span>
 
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl leading-[1.08]">
-              <span className="block text-slate-200 font-medium text-2xl sm:text-3xl mb-2">
-                Precision-Crafted
-              </span>
-              <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 bg-clip-text text-transparent">
-                Tech &amp; Gear
-              </span>{" "}
-              <span className="block">Built to Last</span>
+            <h1 className="text-4xl font-semibold tracking-tight text-text sm:text-5xl lg:text-6xl leading-[1.08]">
+              Thoughtfully crafted tech &amp; desk essentials.
             </h1>
 
-            <p className="max-w-xl text-base text-slate-400 leading-relaxed">
-              Explore modern desk hardware, audio gear, and everyday carry
-              essentials. Real-time stock availability, instant bag reservation,
-              and fast tracked delivery.
+            <p className="max-w-xl text-base text-text-muted leading-relaxed">
+              Explore modern workspace hardware, studio audio, and everyday carry
+              built for clarity and longevity. Real-time stock and fast tracked
+              delivery on every order.
             </p>
 
-            <div className="pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() =>
@@ -120,100 +123,51 @@ export default function HomePage() {
                     .getElementById("catalog")
                     ?.scrollIntoView({ behavior: "smooth" })
                 }
-                className="glow-amber group inline-flex items-center gap-3.5 rounded-full border border-amber-500/45 bg-amber-500/10 px-5 py-3 text-sm font-medium text-amber-100 hover:bg-amber-500/20 hover:border-amber-400/70 transition-all cursor-pointer"
+                className={`${btnPrimaryCls} px-5 py-2.5`}
               >
-                <span className="flex h-6 w-4 items-start justify-center rounded-full border border-amber-400/60 p-1">
-                  <span className="h-1.5 w-0.5 rounded-full bg-amber-300 animate-bounce" />
-                </span>
-                <span>Shop Collection</span>
-                <svg
-                  className="h-4 w-4 text-amber-300 transition-transform duration-300 group-hover:translate-y-0.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M12 5v14" />
-                  <path d="m19 12-7 7-7-7" />
-                </svg>
+                Shop collection
               </button>
+              <Link href="/cart" className={`${btnSecondaryCls} px-5 py-2.5`}>
+                View bag
+              </Link>
             </div>
           </div>
 
-          {/* Right-side Brand Editorial Visual */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <div className="card-surface relative w-full max-w-[350px] overflow-hidden rounded-3xl p-2.5 glow-amber">
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#080a10]">
-                <Image
-                  src="/hero-brand.jpg"
-                  alt="Nexa Store curated dark tech and desk essentials collection"
-                  fill
-                  priority
-                  unoptimized
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#090b13]/80 via-transparent to-transparent" />
-
-                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
-                  <div>
-                    <div className="text-base font-semibold text-white">
-                      Nexa Workspace Ecosystem
-                    </div>
-                    <div className="font-mono text-[11px] text-slate-300/85">
-                      Precision Hardware • Everyday Carry
-                    </div>
-                  </div>
-                  <a
-                    href="#catalog"
-                    className="shrink-0 rounded-xl border border-amber-400/45 bg-amber-500/20 px-3 py-1.5 font-mono text-[10px] font-semibold text-amber-200 backdrop-blur-md hover:bg-amber-500/30 transition-colors"
-                  >
-                    EXPLORE ↓
-                  </a>
-                </div>
-              </div>
+            <div className="relative aspect-[4/5] w-full max-w-[360px] overflow-hidden rounded-2xl border border-border bg-surface-muted shadow-lg">
+              <Image
+                src="/hero-brand.jpg"
+                alt="Aura Shop curated workspace essentials"
+                fill
+                priority
+                unoptimized
+                className="object-cover"
+              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Storefront Perks Strip */}
-      <div className="border-y border-white/10 bg-[#0a0c14]/90 py-3 overflow-hidden">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 font-mono text-[11px] tracking-widest text-slate-400 sm:px-6">
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            EXPRESS SHIPPING
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
-            LIVE STOCK GUARANTEE
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            30-DAY RETURNS
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
-            ORDER TRACKING
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            SECURE CHECKOUT
-          </span>
+      {/* Perks Strip */}
+      <div className="border-b border-border bg-bg">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 text-xs font-medium text-text-muted sm:px-6">
+          <span>Free express shipping</span>
+          <span>Live inventory reservation</span>
+          <span>30-day hassle-free returns</span>
+          <span>Cash on delivery available</span>
         </div>
       </div>
 
-      {/* Catalog Section */}
+      {/* Catalog */}
       <section id="catalog" className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-10">
+        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-amber-400 mb-2">
-              01 · SHOP ALL
-            </p>
-            <h2 className="text-3xl font-bold text-white">
+            <h2 className="text-2xl font-semibold tracking-tight text-text">
               Featured Products
             </h2>
+            <p className="mt-1 text-sm text-text-muted">
+              Browse available items ready for immediate dispatch.
+            </p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
@@ -225,29 +179,29 @@ export default function HomePage() {
               }}
               className="flex gap-2"
             >
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search products or SKU..."
-                className="w-full sm:w-60 rounded-xl border border-white/10 bg-[#0d1018] px-4 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400/50 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-2 font-mono text-xs text-amber-200 hover:bg-amber-500/25 cursor-pointer"
-              >
-                SEARCH
+              <div className="relative flex-1 sm:w-64">
+                <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-subtle" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search products or SKU..."
+                  className={`${inputCls} pl-9`}
+                />
+              </div>
+              <button type="submit" className={btnSecondaryCls}>
+                Search
               </button>
             </form>
 
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortMode)}
-              className="rounded-xl border border-white/10 bg-[#0d1018] px-3 py-2 font-mono text-xs text-slate-300 focus:border-amber-400/50 focus:outline-none"
+              className={selectCls}
             >
-              <option value="newest">SORT: NEWEST</option>
-              <option value="price_asc">PRICE: LOW → HIGH</option>
-              <option value="price_desc">PRICE: HIGH → LOW</option>
+              <option value="newest">Sort: Newest</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
             </select>
           </div>
         </div>
@@ -255,33 +209,39 @@ export default function HomePage() {
         {loading ? (
           <HomeCatalogSkeleton count={6} />
         ) : sortedProducts.length === 0 ? (
-          <div className="card-surface rounded-2xl p-12 text-center">
-            <p className="font-mono text-sm text-slate-400 mb-3">
-              No products matched your search.
-            </p>
-            {search && (
-              <button
-                onClick={() => {
-                  setSearch("");
-                  setPage(1);
-                }}
-                className="rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-2 font-mono text-xs text-amber-200 cursor-pointer"
-              >
-                CLEAR SEARCH
-              </button>
-            )}
-          </div>
+          <EmptyState
+            icon={<ShoppingBagIcon className="h-5 w-5" />}
+            title="No products found"
+            description={
+              search
+                ? "Try clearing your search filter to see all published items."
+                : "No published products are available right now."
+            }
+            action={
+              search ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setPage(1);
+                  }}
+                  className={btnSecondaryCls}
+                >
+                  Clear search
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
-          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {sortedProducts.map((product) => (
               <article
                 key={product.id}
-                className="card-surface group flex flex-col overflow-hidden rounded-3xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_40px_-14px_rgba(245,158,11,0.3)]"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs transition-all hover:border-border-strong hover:shadow-md"
               >
-                {/* Clean Product Photo */}
                 <Link
                   href={`/products/${product.id}`}
-                  className="relative block aspect-[4/3] w-full overflow-hidden bg-[#080a10]"
+                  className="relative block aspect-[4/3] w-full overflow-hidden bg-surface-muted"
                 >
                   {product.imageUrl ? (
                     <Image
@@ -292,63 +252,39 @@ export default function HomePage() {
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center font-mono text-xs text-slate-500">
+                    <div className="flex h-full items-center justify-center font-mono text-xs text-text-subtle">
                       {product.sku}
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0d1018]/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
-
-                  <div className="absolute top-3.5 left-3.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-[#090b13]/80 px-2.5 py-1 font-mono text-[10px] text-emerald-300 backdrop-blur-md">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                      In Stock
-                    </span>
-                  </div>
-
-                  <div className="absolute bottom-3 right-3 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
-                    <span className="rounded-full border border-white/20 bg-[#090b13]/85 px-3 py-1 font-mono text-[10px] text-white backdrop-blur-md">
-                      Quick View →
-                    </span>
-                  </div>
                 </Link>
 
-                {/* Card Body */}
                 <div className="flex flex-1 flex-col p-5">
-                  <div className="font-mono text-[11px] tracking-wider text-amber-400/80 mb-1">
+                  <div className="font-mono text-[11px] text-text-subtle mb-1">
                     {product.sku}
                   </div>
-
                   <Link
                     href={`/products/${product.id}`}
-                    className="text-lg font-semibold text-white group-hover:text-amber-300 transition-colors leading-snug mb-2"
+                    className="text-base font-semibold text-text group-hover:text-accent-text transition-colors line-clamp-1"
                   >
                     {product.name}
                   </Link>
-
-                  <p className="text-sm text-slate-400 line-clamp-2 leading-relaxed mb-5 flex-1">
+                  <p className="mt-1.5 text-sm text-text-muted line-clamp-2 flex-1">
                     {product.description ||
-                      "Everyday essential built for performance."}
+                      "Precision-crafted essential ready to ship."}
                   </p>
 
-                  {/* Price + Primary CTA */}
-                  <div className="flex items-center justify-between gap-3 pt-4 border-t border-white/10">
-                    <div>
-                      <div className="font-mono text-xl font-bold text-white">
-                        ${Number(product.price).toFixed(2)}
-                      </div>
-                      <div className="text-[11px] text-slate-500">
-                        {Number(product.price) >= 99
-                          ? "Free shipping"
-                          : "Ships in 24h"}
-                      </div>
-                    </div>
-
+                  <div className="mt-5 flex items-center justify-between gap-3 pt-4 border-t border-border">
+                    <span className="font-mono text-base font-semibold text-text tabular-nums">
+                      ${Number(product.price).toFixed(2)}
+                    </span>
                     <button
-                      onClick={() => void handleQuickAdd(product)}
+                      type="button"
                       disabled={addingId === product.id || !product.inventoryId}
-                      className="rounded-xl border border-amber-500/45 bg-amber-500/15 px-4 py-2.5 text-xs font-semibold text-amber-100 hover:bg-amber-500 hover:text-[#07080d] hover:border-amber-400 disabled:opacity-40 transition-all cursor-pointer"
+                      onClick={() => void handleQuickAdd(product)}
+                      className={`${btnPrimaryCls} py-1.5 px-3 text-xs`}
                     >
-                      {addingId === product.id ? "Adding..." : "+ Add to Bag"}
+                      <PlusIcon className="h-3.5 w-3.5" />
+                      {addingId === product.id ? "Adding..." : "Add to bag"}
                     </button>
                   </div>
                 </div>
@@ -358,23 +294,26 @@ export default function HomePage() {
         )}
 
         {meta && meta.totalPages > 1 && (
-          <div className="mt-10 flex items-center justify-center gap-3 font-mono text-xs">
+          <div className="mt-10 flex items-center justify-center gap-3 text-xs text-text-muted">
             <button
+              type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-slate-300 disabled:opacity-40 cursor-pointer"
+              className={btnSecondaryCls}
             >
-              ← PREV
+              Previous
             </button>
-            <span className="text-slate-400">
-              PAGE {meta.page} / {meta.totalPages}
+            <span>
+              Page <strong className="text-text">{meta.page}</strong> of{" "}
+              <strong className="text-text">{meta.totalPages}</strong>
             </span>
             <button
+              type="button"
               disabled={page >= meta.totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-slate-300 disabled:opacity-40 cursor-pointer"
+              className={btnSecondaryCls}
             >
-              NEXT →
+              Next
             </button>
           </div>
         )}
