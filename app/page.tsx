@@ -36,7 +36,7 @@ export default function HomePage() {
     try {
       const params = new URLSearchParams({
         page: String(page),
-        limit: "9",
+        limit: "12",
         status: "PUBLISHED",
       });
       if (search.trim()) {
@@ -73,7 +73,12 @@ export default function HomePage() {
     return copy;
   }, [products, sort]);
 
-  const handleQuickAdd = async (product: Product) => {
+  const handleQuickAdd = async (
+    e: React.MouseEvent,
+    product: Product,
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (!product.inventoryId) {
       showToast("Inventory is not linked for this product", "error");
       return;
@@ -96,23 +101,25 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero */}
-      <section className="border-b border-border bg-surface/65 backdrop-blur-xs">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
-          <div className="lg:col-span-7 space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent-soft px-3 py-1 text-xs font-medium text-accent-text">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              New Season Collection
-            </span>
+      {/* Editorial Hero */}
+      <section className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:pt-20 lg:pb-24">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-7 space-y-7 animate-fade-up">
+            <div className="inline-flex items-center gap-2 rounded-full border border-brass/25 bg-accent-soft px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-accent-text">
+              <span className="h-1.5 w-1.5 rounded-full bg-brass" />
+              Curated Collection · 01
+            </div>
 
-            <h1 className="text-4xl font-semibold tracking-tight text-text sm:text-5xl lg:text-6xl leading-[1.08]">
-              Thoughtfully crafted tech &amp; desk essentials.
+            <h1 className="text-4xl font-semibold tracking-[-0.03em] text-text sm:text-6xl lg:text-[4.25rem] leading-[1.03]">
+              Thoughtfully crafted desk{" "}
+              <span className="font-editorial text-[1.12em] font-normal text-accent-text">
+                essentials.
+              </span>
             </h1>
 
-            <p className="max-w-xl text-base text-text-muted leading-relaxed">
-              Explore modern workspace hardware, studio audio, and everyday carry
-              built for clarity and longevity. Real-time stock and fast tracked
-              delivery on every order.
+            <p className="max-w-lg text-base text-text-muted leading-relaxed">
+              Anodized aluminum hardware, studio audio, and tactile everyday
+              objects designed for calm, focused workspaces.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -123,51 +130,76 @@ export default function HomePage() {
                     .getElementById("catalog")
                     ?.scrollIntoView({ behavior: "smooth" })
                 }
-                className={`${btnPrimaryCls} px-5 py-2.5`}
+                className={`${btnPrimaryCls} px-7 py-3`}
               >
-                Shop collection
+                Explore collection
               </button>
-              <Link href="/cart" className={`${btnSecondaryCls} px-5 py-2.5`}>
+              <Link href="/cart" className={`${btnSecondaryCls} px-6 py-3`}>
                 View bag
               </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <div className="relative aspect-[4/5] w-full max-w-[360px] overflow-hidden rounded-2xl border border-border bg-surface-muted shadow-lg">
-              <Image
-                src="/hero-brand.jpg"
-                alt="Aura Shop curated workspace essentials"
-                fill
-                priority
-                unoptimized
-                className="object-cover"
-              />
+          <div
+            className="lg:col-span-5 flex justify-center lg:justify-end animate-fade-up"
+            style={{ animationDelay: "90ms" }}
+          >
+            <div className="glass-card relative w-full max-w-[390px] rounded-[2rem] p-2.5 shadow-xl">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] bg-surface-muted">
+                <Image
+                  src="/hero-brand.jpg"
+                  alt="Aura Shop curated workspace essentials"
+                  fill
+                  priority
+                  unoptimized
+                  className="object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+                <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between rounded-2xl border border-white/15 bg-black/45 px-4 py-2.5 text-white backdrop-blur-md">
+                  <div>
+                    <div className="text-xs font-medium tracking-tight">
+                      Aura Studio Series
+                    </div>
+                    <div className="text-[10px] uppercase tracking-[0.14em] text-white/70">
+                      Matte Black &amp; Brass
+                    </div>
+                  </div>
+                  <span className="font-mono text-[11px] text-amber-200/90">
+                    {meta?.total ?? 12} pieces
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Perks Strip */}
-      <div className="border-b border-border bg-surface/40 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 text-xs font-medium text-text-muted sm:px-6">
-          <span>Free express shipping</span>
-          <span>Live inventory reservation</span>
-          <span>30-day hassle-free returns</span>
-          <span>Cash on delivery available</span>
+      {/* Hairline Perks Strip */}
+      <div className="border-y border-border bg-surface/55 backdrop-blur-xs">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 text-[11px] font-medium uppercase tracking-[0.14em] text-text-muted sm:px-6">
+          <span>Complimentary Express Shipping</span>
+          <span className="hidden sm:inline text-border-strong">·</span>
+          <span>Live Stock Reservation</span>
+          <span className="hidden sm:inline text-border-strong">·</span>
+          <span>30-Day Returns</span>
+          <span className="hidden sm:inline text-border-strong">·</span>
+          <span>Cash on Delivery</span>
         </div>
       </div>
 
-      {/* Catalog */}
-      <section id="catalog" className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      {/* Gallery Catalog */}
+      <section id="catalog" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <div className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-text">
-              Featured Products
-            </h2>
-            <p className="mt-1 text-sm text-text-muted">
-              Browse available items ready for immediate dispatch.
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent-text mb-2">
+              The Collection
             </p>
+            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-text sm:text-4xl">
+              Selected{" "}
+              <span className="font-editorial font-normal text-[1.1em]">
+                objects
+              </span>
+            </h2>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
@@ -180,13 +212,13 @@ export default function HomePage() {
               className="flex gap-2"
             >
               <div className="relative flex-1 sm:w-64">
-                <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-subtle" />
+                <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-subtle" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search products or SKU..."
-                  className={`${inputCls} pl-9`}
+                  placeholder="Search objects or SKU..."
+                  className={`${inputCls} rounded-full pl-10`}
                 />
               </div>
               <button type="submit" className={btnSecondaryCls}>
@@ -197,7 +229,7 @@ export default function HomePage() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortMode)}
-              className={selectCls}
+              className={`${selectCls} rounded-full`}
             >
               <option value="newest">Sort: Newest</option>
               <option value="price_asc">Price: Low to High</option>
@@ -207,14 +239,14 @@ export default function HomePage() {
         </div>
 
         {loading ? (
-          <HomeCatalogSkeleton count={6} />
+          <HomeCatalogSkeleton count={8} />
         ) : sortedProducts.length === 0 ? (
           <EmptyState
             icon={<ShoppingBagIcon className="h-5 w-5" />}
-            title="No products found"
+            title="No objects found"
             description={
               search
-                ? "Try clearing your search filter to see all published items."
+                ? "Try clearing your search filter to see the full collection."
                 : "No published products are available right now."
             }
             action={
@@ -233,15 +265,16 @@ export default function HomePage() {
             }
           />
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {sortedProducts.map((product) => (
+          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {sortedProducts.map((product, idx) => (
               <article
                 key={product.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs transition-all hover:border-border-strong hover:shadow-md"
+                className="group flex flex-col animate-fade-up"
+                style={{ animationDelay: `${Math.min(idx * 40, 320)}ms` }}
               >
                 <Link
                   href={`/products/${product.id}`}
-                  className="relative block aspect-[4/3] w-full overflow-hidden bg-surface-muted"
+                  className="relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border bg-surface-muted transition-all duration-500 group-hover:border-border-strong group-hover:shadow-xl"
                 >
                   {product.imageUrl ? (
                     <Image
@@ -249,44 +282,42 @@ export default function HomePage() {
                       alt={product.name}
                       fill
                       unoptimized
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center font-mono text-xs text-text-subtle">
                       {product.sku}
                     </div>
                   )}
+
+                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+                  <button
+                    type="button"
+                    disabled={addingId === product.id || !product.inventoryId}
+                    onClick={(e) => void handleQuickAdd(e, product)}
+                    className="absolute bottom-3 left-3 right-3 flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-black/65 px-4 py-2 text-xs font-medium text-white backdrop-blur-md transition-all duration-300 hover:bg-black/85 active:scale-[0.98] disabled:opacity-40 cursor-pointer sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
+                  >
+                    <PlusIcon className="h-3.5 w-3.5" />
+                    {addingId === product.id ? "Adding..." : "Quick add"}
+                  </button>
                 </Link>
 
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="font-mono text-[11px] text-text-subtle mb-1">
-                    {product.sku}
-                  </div>
-                  <Link
-                    href={`/products/${product.id}`}
-                    className="text-base font-semibold text-text group-hover:text-accent-text transition-colors line-clamp-1"
-                  >
-                    {product.name}
-                  </Link>
-                  <p className="mt-1.5 text-sm text-text-muted line-clamp-2 flex-1">
-                    {product.description ||
-                      "Precision-crafted essential ready to ship."}
-                  </p>
-
-                  <div className="mt-5 flex items-center justify-between gap-3 pt-4 border-t border-border">
-                    <span className="font-mono text-base font-semibold text-text tabular-nums">
-                      ${Number(product.price).toFixed(2)}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={addingId === product.id || !product.inventoryId}
-                      onClick={() => void handleQuickAdd(product)}
-                      className={`${btnPrimaryCls} py-1.5 px-3 text-xs`}
+                <div className="mt-4 space-y-1 px-0.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <Link
+                      href={`/products/${product.id}`}
+                      className="text-sm font-medium tracking-tight text-text group-hover:text-accent-text transition-colors truncate"
                     >
-                      <PlusIcon className="h-3.5 w-3.5" />
-                      {addingId === product.id ? "Adding..." : "Add to bag"}
-                    </button>
+                      {product.name}
+                    </Link>
+                    <span className="font-mono text-sm font-medium text-text tabular-nums shrink-0">
+                      ${Number(product.price).toFixed(0)}
+                    </span>
                   </div>
+                  <p className="text-xs text-text-subtle line-clamp-1">
+                    {product.description || product.sku}
+                  </p>
                 </div>
               </article>
             ))}
@@ -294,7 +325,7 @@ export default function HomePage() {
         )}
 
         {meta && meta.totalPages > 1 && (
-          <div className="mt-10 flex items-center justify-center gap-3 text-xs text-text-muted">
+          <div className="mt-14 flex items-center justify-center gap-3 text-xs text-text-muted">
             <button
               type="button"
               disabled={page <= 1}
@@ -317,6 +348,23 @@ export default function HomePage() {
             </button>
           </div>
         )}
+      </section>
+
+      {/* Editorial Philosophy Band */}
+      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
+        <div className="glass-card rounded-3xl px-6 py-12 text-center sm:px-12 sm:py-16">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent-text mb-3">
+            Our Philosophy
+          </p>
+          <blockquote className="mx-auto max-w-2xl text-2xl font-medium tracking-[-0.02em] text-text sm:text-3xl leading-snug">
+            Fewer things,{" "}
+            <span className="font-editorial font-normal text-[1.12em]">
+              better made.
+            </span>{" "}
+            Every object in the Aura collection is machined to age gracefully on
+            your desk.
+          </blockquote>
+        </div>
       </section>
     </div>
   );

@@ -27,7 +27,7 @@ export function ConfirmDialog({
         onClick={onCancel}
         className="fixed inset-0 bg-black/50 backdrop-blur-xs"
       />
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl space-y-5">
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-surface-solid p-6 shadow-2xl space-y-5">
         <div className="space-y-1.5">
           <h3 className="text-base font-semibold text-text">{title}</h3>
           <p className="text-sm text-text-muted leading-relaxed">

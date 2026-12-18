@@ -51,7 +51,7 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5 group">
@@ -92,7 +92,7 @@ export function Navbar() {
           >
             <ShoppingBagIcon className="h-4 w-4" />
             {itemCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-semibold text-white">
+              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brass px-1 font-mono text-[10px] font-semibold text-white">
                 {itemCount}
               </span>
             )}
@@ -112,7 +112,7 @@ export function Navbar() {
                 aria-haspopup="menu"
                 className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface pl-1.5 pr-2.5 text-sm font-medium text-text hover:bg-surface-hover transition-colors cursor-pointer"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent text-[11px] font-semibold text-white">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent text-[11px] font-semibold text-accent-fg">
                   {getInitials(user.name)}
                 </span>
                 <span className="hidden sm:inline max-w-[100px] truncate text-xs">
@@ -126,7 +126,7 @@ export function Navbar() {
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-60 origin-top-right rounded-xl border border-border bg-surface p-1.5 shadow-xl"
+                  className="absolute right-0 mt-2 w-60 origin-top-right rounded-xl border border-border bg-surface-solid p-1.5 shadow-xl"
                 >
                   <div className="rounded-lg bg-surface-muted/70 px-3 py-2.5 mb-1">
                     <div className="truncate text-sm font-semibold text-text">
@@ -173,7 +173,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-accent px-3.5 text-sm font-medium text-white hover:bg-accent-hover transition-colors"
+              className="inline-flex h-9 items-center justify-center rounded-full bg-accent px-4 text-sm font-medium text-accent-fg hover:bg-accent-hover active:scale-[0.98] transition-all"
             >
               Sign in
             </Link>

@@ -2,16 +2,16 @@ import React from "react";
 import { XIcon } from "./icons";
 
 export const inputCls =
-  "w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors";
+  "w-full rounded-xl border border-border bg-surface-solid px-3.5 py-2 text-sm text-text placeholder:text-text-subtle focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/20 transition-all";
 
 export const selectCls =
-  "rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors cursor-pointer";
+  "rounded-xl border border-border bg-surface-solid px-3.5 py-2 text-sm text-text focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/20 transition-all cursor-pointer";
 
 export const btnPrimaryCls =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-50 transition-colors cursor-pointer";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer shadow-xs";
 
 export const btnSecondaryCls =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text hover:bg-surface-hover disabled:opacity-50 transition-colors cursor-pointer";
+  "inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-surface backdrop-blur-xs px-3.5 py-1.5 text-sm font-medium text-text hover:bg-surface-hover hover:border-border-strong active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer";
 
 export const btnGhostCls =
   "inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-text-muted hover:bg-surface-hover hover:text-text disabled:opacity-50 transition-colors cursor-pointer";
@@ -30,7 +30,7 @@ const toneStyles: Record<BadgeTone, string> = {
   info:
     "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/10 dark:text-sky-300 dark:border-sky-500/25",
   accent:
-    "bg-accent-soft text-accent-text border-accent/20",
+    "bg-accent-soft text-accent-text border-brass/25",
 };
 
 export function Badge({
@@ -96,7 +96,7 @@ export function Modal({
         className="fixed inset-0 bg-black/50 backdrop-blur-xs"
       />
       <div
-        className={`relative z-10 w-full ${maxWidth} max-h-[90vh] flex flex-col rounded-2xl border border-border bg-surface shadow-2xl overflow-hidden`}
+        className={`relative z-10 w-full ${maxWidth} max-h-[90vh] flex flex-col rounded-2xl border border-border bg-surface-solid shadow-2xl overflow-hidden`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
           <div className="min-w-0">

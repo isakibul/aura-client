@@ -3,44 +3,51 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --surface-hover: #f1f5f9;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --text-subtle: #64748b;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: rgba(79, 70, 229, 0.09);
-  --accent-text: #4338ca;
-  --ring: rgba(79, 70, 229, 0.25);
+  --bg: #f6f4ef;
+  --surface: rgba(255, 255, 255, 0.8);
+  --surface-solid: #ffffff;
+  --surface-muted: #ece8e0;
+  --surface-hover: rgba(20, 18, 16, 0.045);
+  --border: rgba(20, 18, 16, 0.08);
+  --border-strong: rgba(20, 18, 16, 0.16);
+  --sheen: rgba(255, 255, 255, 0.75);
+  --text: #141210;
+  --text-muted: #57534e;
+  --text-subtle: #78716c;
+  --accent: #181614;
+  --accent-hover: #2e2a26;
+  --accent-fg: #faf8f5;
+  --accent-soft: rgba(184, 137, 70, 0.12);
+  --accent-text: #946628;
+  --brass: #b88946;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #09090b;
-  --surface: #111114;
-  --surface-muted: #18181b;
-  --surface-hover: #1f1f23;
-  --border: #27272a;
-  --border-strong: #3f3f46;
-  --text: #fafafa;
-  --text-muted: #a1a1aa;
-  --text-subtle: #71717a;
-  --accent: #6366f1;
-  --accent-hover: #818cf8;
-  --accent-soft: rgba(99, 102, 241, 0.14);
-  --accent-text: #a5b4fc;
-  --ring: rgba(99, 102, 241, 0.3);
+  --bg: #0c0b0a;
+  --surface: rgba(22, 20, 18, 0.78);
+  --surface-solid: #161412;
+  --surface-muted: #1f1c19;
+  --surface-hover: rgba(245, 242, 236, 0.055);
+  --border: rgba(245, 242, 236, 0.08);
+  --border-strong: rgba(245, 242, 236, 0.16);
+  --sheen: rgba(255, 250, 240, 0.06);
+  --text: #f5f2ec;
+  --text-muted: #a8a29e;
+  --text-subtle: #78716c;
+  --accent: #f5f2ec;
+  --accent-hover: #e5dfd3;
+  --accent-fg: #141210;
+  --accent-soft: rgba(212, 168, 98, 0.14);
+  --accent-text: #dbb471;
+  --brass: #d4a862;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
   --color-surface-muted: var(--surface-muted);
   --color-surface-hover: var(--surface-hover);
   --color-border: var(--border);
@@ -50,9 +57,12 @@
   --color-text-subtle: var(--text-subtle);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-accent-text: var(--accent-text);
+  --color-brass: var(--brass);
   --font-sans: var(--font-space-grotesk);
+  --font-serif: var(--font-instrument-serif);
   --font-mono: var(--font-jetbrains-mono);
 }
 
@@ -65,23 +75,23 @@ body {
   color: var(--text);
   font-family: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(79, 70, 229, 0.08), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 88% 0%, rgba(14, 165, 233, 0.055), transparent 55%),
-    radial-gradient(ellipse 65% 45% at 50% 105%, rgba(99, 102, 241, 0.045), transparent 60%),
-    radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(184, 137, 70, 0.1), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(168, 162, 158, 0.08), transparent 55%),
+    radial-gradient(ellipse 60% 45% at 50% 108%, rgba(184, 137, 70, 0.06), transparent 60%),
+    radial-gradient(rgba(20, 18, 16, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
   background-attachment: fixed;
-  transition: background-color 0.2s ease, color 0.15s ease;
+  transition: background-color 0.25s ease, color 0.2s ease;
   position: relative;
   isolation: isolate;
 }
 
 .dark body {
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(99, 102, 241, 0.15), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 88% 0%, rgba(56, 189, 248, 0.075), transparent 55%),
-    radial-gradient(ellipse 65% 45% at 50% 105%, rgba(139, 92, 246, 0.06), transparent 60%),
-    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(212, 168, 98, 0.11), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(120, 113, 108, 0.07), transparent 55%),
+    radial-gradient(ellipse 60% 45% at 50% 108%, rgba(184, 137, 70, 0.06), transparent 60%),
+    radial-gradient(rgba(245, 242, 236, 0.04) 1px, transparent 1px);
 }
 
 body::before {
@@ -90,18 +100,66 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: -1;
-  opacity: 0.028;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 180px 180px;
 }
 
 .dark body::before {
-  opacity: 0.035;
+  opacity: 0.038;
+}
+
+.font-editorial {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.glass-card {
+  background-color: var(--surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 var(--sheen),
+    0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-subtle);
 }
 
 input:-webkit-autofill,
@@ -110,8 +168,8 @@ input:-webkit-autofill:focus,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
   -webkit-text-fill-color: var(--text);
-  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
-  box-shadow: 0 0 0 1000px var(--surface) inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-solid) inset;
+  box-shadow: 0 0 0 1000px var(--surface-solid) inset;
   caret-color: var(--text);
   transition: background-color 9999s ease-in-out 0s;
 }

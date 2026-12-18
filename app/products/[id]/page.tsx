@@ -90,8 +90,9 @@ export default function ProductDetailsPage() {
         ← Back to catalog
       </Link>
 
-      <div className="grid gap-10 lg:grid-cols-12 items-start">
-        <div className="lg:col-span-6 overflow-hidden rounded-2xl border border-border bg-surface-muted aspect-square relative">
+      <div className="grid gap-12 lg:grid-cols-12 items-start animate-fade-up">
+        <div className="glass-card lg:col-span-6 overflow-hidden rounded-3xl p-2 shadow-lg">
+          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-surface-muted">
           {product.imageUrl ? (
             <Image
               src={product.imageUrl}
@@ -105,6 +106,7 @@ export default function ProductDetailsPage() {
               {product.sku}
             </div>
           )}
+          </div>
         </div>
 
         <div className="lg:col-span-6 space-y-6">
@@ -171,15 +173,15 @@ export default function ProductDetailsPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3 border-t border-border pt-6 text-xs">
-            <div className="rounded-xl border border-border bg-surface p-3.5">
+            <div className="glass-card rounded-xl p-3.5">
               <div className="font-semibold text-text">Fast dispatch</div>
               <div className="mt-0.5 text-text-muted">Ships within 24 hours</div>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-3.5">
+            <div className="glass-card rounded-xl p-3.5">
               <div className="font-semibold text-text">Free shipping</div>
               <div className="mt-0.5 text-text-muted">Express delivery included</div>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-3.5">
+            <div className="glass-card rounded-xl p-3.5">
               <div className="font-semibold text-text">Easy returns</div>
               <div className="mt-0.5 text-text-muted">30-day return policy</div>
             </div>

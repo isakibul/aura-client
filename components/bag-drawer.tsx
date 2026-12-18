@@ -92,7 +92,7 @@ export function BagDrawer() {
         className="fixed inset-0 bg-black/40 backdrop-blur-xs"
       />
 
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-border bg-surface shadow-2xl">
+      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-border bg-surface-solid shadow-2xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 className="text-base font-semibold text-text">
