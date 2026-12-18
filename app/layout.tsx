@@ -57,19 +57,19 @@ export default async function RootLayout({
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${spaceGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-full flex flex-col bg-bg text-text">
+      <body className="min-h-screen flex flex-col bg-bg text-text">
         <ThemeProvider>
           <ToastProvider>
             <AppSessionProvider session={session}>
               <CartProvider>
                 <Navbar />
                 <BagDrawer />
-                <main className="flex-1">{children}</main>
+                <main className="flex-1 pt-16">{children}</main>
                 <Footer />
               </CartProvider>
             </AppSessionProvider>

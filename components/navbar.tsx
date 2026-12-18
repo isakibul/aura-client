@@ -51,7 +51,7 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface backdrop-blur-xl">
+    <header className="fixed top-0 inset-x-0 z-40 border-b border-border bg-surface backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5 group">
@@ -81,7 +81,7 @@ export function Navbar() {
           >
             <ShoppingBagIcon className="h-4 w-4" />
             {itemCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brass px-1 font-mono text-[10px] font-semibold text-white">
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brass px-1 font-mono text-[10px] font-semibold text-white">
                 {itemCount}
               </span>
             )}
