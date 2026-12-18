@@ -97,7 +97,7 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="border-b border-border bg-surface">
+      <section className="border-b border-border bg-surface/65 backdrop-blur-xs">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
           <div className="lg:col-span-7 space-y-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent-soft px-3 py-1 text-xs font-medium text-accent-text">
@@ -149,7 +149,7 @@ export default function HomePage() {
       </section>
 
       {/* Perks Strip */}
-      <div className="border-b border-border bg-bg">
+      <div className="border-b border-border bg-surface/40 backdrop-blur-xs">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 text-xs font-medium text-text-muted sm:px-6">
           <span>Free express shipping</span>
           <span>Live inventory reservation</span>
