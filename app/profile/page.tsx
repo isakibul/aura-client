@@ -168,7 +168,7 @@ export default function ProfilePage() {
                 type="email"
                 disabled
                 value={user?.email || ""}
-                className={`${inputCls} bg-surface-muted/60 text-text-subtle cursor-not-allowed`}
+                className={`${inputCls} text-text-subtle opacity-70 cursor-not-allowed`}
               />
             </div>
 

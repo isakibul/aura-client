@@ -162,6 +162,11 @@ body::before {
   background: var(--text-subtle);
 }
 
+select option {
+  background-color: var(--surface-solid);
+  color: var(--text);
+}
+
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,

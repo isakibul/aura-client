@@ -212,13 +212,13 @@ export default function HomePage() {
               className="flex gap-2"
             >
               <div className="relative flex-1 sm:w-64">
-                <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-subtle" />
+                <SearchIcon className="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 h-4 w-4 text-text-subtle" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search objects or SKU..."
-                  className={`${inputCls} rounded-full pl-10`}
+                  className={`${inputCls} pl-7`}
                 />
               </div>
               <button type="submit" className={btnSecondaryCls}>
@@ -229,7 +229,7 @@ export default function HomePage() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortMode)}
-              className={`${selectCls} rounded-full`}
+              className={selectCls}
             >
               <option value="newest">Sort: Newest</option>
               <option value="price_asc">Price: Low to High</option>

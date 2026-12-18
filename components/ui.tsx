@@ -2,10 +2,10 @@ import React from "react";
 import { XIcon } from "./icons";
 
 export const inputCls =
-  "w-full rounded-xl border border-border bg-surface-solid px-3.5 py-2 text-sm text-text placeholder:text-text-subtle focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/20 transition-all";
+  "w-full rounded-none border-0 border-b border-border-strong bg-transparent px-1 py-2 text-sm text-text placeholder:text-text-subtle focus:border-brass focus:outline-none transition-colors";
 
 export const selectCls =
-  "rounded-xl border border-border bg-surface-solid px-3.5 py-2 text-sm text-text focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/20 transition-all cursor-pointer";
+  "rounded-none border-0 border-b border-border-strong bg-transparent px-1 py-2 text-sm text-text focus:border-brass focus:outline-none transition-colors cursor-pointer";
 
 export const btnPrimaryCls =
   "inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer shadow-xs";
