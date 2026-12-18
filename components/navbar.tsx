@@ -69,22 +69,16 @@ export function Navbar() {
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-text-muted">
-            <Link href="/" className="hover:text-text transition-colors">
-              Shop
-            </Link>
-            <Link href="/cart" className="hover:text-text transition-colors">
-              Bag
-            </Link>
-            {user && (
+          {user && (
+            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-text-muted">
               <Link
                 href="/orders"
                 className="hover:text-text transition-colors"
               >
                 Orders
               </Link>
-            )}
-          </nav>
+            </nav>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
