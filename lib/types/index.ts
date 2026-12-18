@@ -15,6 +15,7 @@ export type Product = {
   name: string;
   description?: string | null;
   imageUrl?: string | null;
+  images?: string[];
   price: number | string;
   status: ProductStatus;
   inventoryId?: string | null;

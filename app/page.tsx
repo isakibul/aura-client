@@ -277,13 +277,26 @@ export default function HomePage() {
                   className="relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border bg-surface-muted transition-all duration-500 group-hover:border-border-strong group-hover:shadow-xl"
                 >
                   {product.imageUrl ? (
-                    <Image
-                      src={product.imageUrl}
-                      alt={product.name}
-                      fill
-                      unoptimized
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
+                    <>
+                      <Image
+                        src={product.imageUrl}
+                        alt={product.name}
+                        fill
+                        unoptimized
+                        className={`object-cover transition-all duration-700 ease-out group-hover:scale-105 ${
+                          product.images?.[1] ? "group-hover:opacity-0" : ""
+                        }`}
+                      />
+                      {product.images?.[1] && (
+                        <Image
+                          src={product.images[1]}
+                          alt={`${product.name} alternate angle`}
+                          fill
+                          unoptimized
+                          className="object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-100"
+                        />
+                      )}
+                    </>
                   ) : (
                     <div className="flex h-full items-center justify-center font-mono text-xs text-text-subtle">
                       {product.sku}
