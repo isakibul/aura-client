@@ -151,7 +151,7 @@ export default function ProductDetailsPage() {
           </div>
 
           {gallery.length > 1 && (
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               {gallery.map((src, idx) => {
                 const isActive = idx === safeIndex;
                 return (
