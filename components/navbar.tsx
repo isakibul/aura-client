@@ -69,7 +69,7 @@ export function Navbar() {
             type="button"
             onClick={openDrawer}
             aria-label="Open shopping bag"
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-muted hover:bg-surface-hover hover:text-text transition-colors cursor-pointer"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-muted hover:bg-accent hover:text-accent-fg hover:border-accent transition-colors cursor-pointer"
           >
             <ShoppingBagIcon className="h-4 w-4" />
             {itemCount > 0 && (

@@ -309,7 +309,7 @@ export default function HomePage() {
                     type="button"
                     disabled={addingId === product.id || !product.inventoryId}
                     onClick={(e) => void handleQuickAdd(e, product)}
-                    className="absolute bottom-3 left-3 right-3 flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-black/65 px-4 py-2 text-xs font-medium text-white backdrop-blur-md transition-all duration-300 hover:bg-black/85 active:scale-[0.98] disabled:opacity-40 cursor-pointer sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
+                    className="absolute bottom-3 left-3 right-3 flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-black/65 px-4 py-2 text-xs font-medium text-white backdrop-blur-md transition-all duration-300 hover:bg-accent hover:text-accent-fg hover:border-accent active:scale-[0.98] disabled:opacity-40 cursor-pointer sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
                   >
                     <PlusIcon className="h-3.5 w-3.5" />
                     {addingId === product.id ? "Adding..." : "Quick add"}

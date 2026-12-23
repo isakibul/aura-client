@@ -11,10 +11,10 @@ export const btnPrimaryCls =
   "inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer shadow-sm shadow-accent/20";
 
 export const btnSecondaryCls =
-  "inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-surface backdrop-blur-xs px-3.5 py-1.5 text-sm font-medium text-text hover:bg-surface-hover hover:border-border-strong active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer";
+  "inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-surface backdrop-blur-xs px-3.5 py-1.5 text-sm font-medium text-text hover:bg-accent hover:text-accent-fg hover:border-accent active:scale-[0.98] disabled:opacity-50 disabled:hover:bg-surface disabled:hover:text-text disabled:hover:border-border transition-all cursor-pointer";
 
 export const btnGhostCls =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-text-muted hover:bg-surface-hover hover:text-text disabled:opacity-50 transition-colors cursor-pointer";
+  "inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-text-muted hover:bg-accent hover:text-accent-fg disabled:opacity-50 transition-colors cursor-pointer";
 
 type BadgeTone = "neutral" | "success" | "warning" | "danger" | "info" | "accent";
 
@@ -171,7 +171,7 @@ export function Pagination({
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text hover:bg-surface-hover disabled:opacity-40 cursor-pointer"
+          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text hover:bg-accent hover:text-accent-fg hover:border-accent disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-text disabled:hover:border-border transition-colors cursor-pointer"
         >
           Previous
         </button>
@@ -179,7 +179,7 @@ export function Pagination({
           type="button"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text hover:bg-surface-hover disabled:opacity-40 cursor-pointer"
+          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text hover:bg-accent hover:text-accent-fg hover:border-accent disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-text disabled:hover:border-border transition-colors cursor-pointer"
         >
           Next
         </button>

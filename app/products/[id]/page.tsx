@@ -128,7 +128,7 @@ export default function ProductDetailsPage() {
                     onClick={() =>
                       setActiveImage((i) => (i - 1 + gallery.length) % gallery.length)
                     }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/75 cursor-pointer"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent hover:text-accent-fg hover:border-accent cursor-pointer"
                   >
                     <ChevronLeftIcon className="h-4 w-4" />
                   </button>
@@ -138,7 +138,7 @@ export default function ProductDetailsPage() {
                     onClick={() =>
                       setActiveImage((i) => (i + 1) % gallery.length)
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/75 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent hover:text-accent-fg hover:border-accent cursor-pointer"
                   >
                     <ChevronRightIcon className="h-4 w-4" />
                   </button>
