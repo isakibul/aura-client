@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { AuraLogo } from "@/components/icons";
 import { btnPrimaryCls, inputCls } from "@/components/ui";
 import { useToast } from "@/context/toast-context";
 
@@ -61,14 +61,7 @@ export default function LoginPage() {
   return (
     <div className="mx-auto max-w-sm px-4 py-16 sm:px-6 space-y-6">
       <div className="flex flex-col items-center text-center">
-        <Image
-          src="/logo.jpg"
-          alt="Aura Shop"
-          width={40}
-          height={40}
-          unoptimized
-          className="h-10 w-10 rounded-xl object-cover ring-1 ring-border mb-3"
-        />
+        <AuraLogo className="h-10 w-10 rounded-xl mb-3" />
         <h1 className="text-xl font-semibold tracking-tight text-text">
           Sign in to Aura Shop
         </h1>
@@ -77,7 +70,7 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+      <div className="glass-card rounded-2xl p-6 shadow-sm">
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-text-muted">

@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { AuraLogo } from "@/components/icons";
 
 export function Footer() {
   return (
@@ -7,14 +7,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-3 sm:px-6">
         <div className="space-y-3">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <Image
-              src="/logo.jpg"
-              alt="Aura Shop"
-              width={28}
-              height={28}
-              unoptimized
-              className="h-7 w-7 rounded-lg object-cover ring-1 ring-border"
-            />
+            <AuraLogo className="h-7 w-7" />
             <span className="text-sm font-semibold text-text">Aura Shop</span>
           </Link>
           <p className="text-xs text-text-muted leading-relaxed max-w-xs">

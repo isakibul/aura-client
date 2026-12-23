@@ -2,13 +2,13 @@ import React from "react";
 import { XIcon } from "./icons";
 
 export const inputCls =
-  "w-full rounded-none border-0 border-b border-border-strong bg-transparent px-1 py-2 text-sm text-text placeholder:text-text-subtle focus:border-brass focus:outline-none transition-colors";
+  "w-full rounded-none border-0 border-b border-border-strong bg-transparent px-1 py-2 text-sm text-text placeholder:text-text-subtle focus:border-brand focus:outline-none transition-colors";
 
 export const selectCls =
-  "rounded-none border-0 border-b border-border-strong bg-transparent px-1 py-2 text-sm text-text focus:border-brass focus:outline-none transition-colors cursor-pointer";
+  "rounded-none border-0 border-b border-border-strong bg-transparent px-1 py-2 text-sm text-text focus:border-brand focus:outline-none transition-colors cursor-pointer";
 
 export const btnPrimaryCls =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer shadow-xs";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer shadow-sm shadow-accent/20";
 
 export const btnSecondaryCls =
   "inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-surface backdrop-blur-xs px-3.5 py-1.5 text-sm font-medium text-text hover:bg-surface-hover hover:border-border-strong active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer";
@@ -30,7 +30,7 @@ const toneStyles: Record<BadgeTone, string> = {
   info:
     "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/10 dark:text-sky-300 dark:border-sky-500/25",
   accent:
-    "bg-accent-soft text-accent-text border-brass/25",
+    "bg-accent-soft text-accent-text border-brand/25",
 };
 
 export function Badge({

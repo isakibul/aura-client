@@ -163,7 +163,7 @@ export default function ProductDetailsPage() {
                     aria-pressed={isActive}
                     className={`relative aspect-square overflow-hidden rounded-xl border bg-surface-muted transition-all cursor-pointer ${
                       isActive
-                        ? "border-brass ring-2 ring-brass/40 opacity-100"
+                        ? "border-brand ring-2 ring-brand/40 opacity-100"
                         : "border-border opacity-65 hover:opacity-100 hover:border-border-strong"
                     }`}
                   >

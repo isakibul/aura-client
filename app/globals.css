@@ -3,44 +3,44 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f6f4ef;
-  --surface: rgba(255, 255, 255, 0.8);
+  --bg: #f4f7f4;
+  --surface: rgba(255, 255, 255, 0.84);
   --surface-solid: #ffffff;
-  --surface-muted: #ece8e0;
-  --surface-hover: rgba(20, 18, 16, 0.045);
-  --border: rgba(20, 18, 16, 0.08);
-  --border-strong: rgba(20, 18, 16, 0.16);
-  --sheen: rgba(255, 255, 255, 0.75);
-  --text: #141210;
-  --text-muted: #57534e;
-  --text-subtle: #78716c;
-  --accent: #181614;
-  --accent-hover: #2e2a26;
-  --accent-fg: #faf8f5;
-  --accent-soft: rgba(184, 137, 70, 0.12);
-  --accent-text: #946628;
-  --brass: #b88946;
+  --surface-muted: #e7efe9;
+  --surface-hover: rgba(15, 42, 28, 0.045);
+  --border: rgba(15, 42, 28, 0.085);
+  --border-strong: rgba(15, 42, 28, 0.17);
+  --sheen: rgba(255, 255, 255, 0.8);
+  --text: #0f1f16;
+  --text-muted: #475e51;
+  --text-subtle: #6f8679;
+  --accent: #15803d;
+  --accent-hover: #166534;
+  --accent-fg: #f7fbf8;
+  --accent-soft: rgba(21, 128, 61, 0.11);
+  --accent-text: #166534;
+  --brand: #15803d;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0c0b0a;
-  --surface: rgba(22, 20, 18, 0.78);
-  --surface-solid: #161412;
-  --surface-muted: #1f1c19;
-  --surface-hover: rgba(245, 242, 236, 0.055);
-  --border: rgba(245, 242, 236, 0.08);
-  --border-strong: rgba(245, 242, 236, 0.16);
-  --sheen: rgba(255, 250, 240, 0.06);
-  --text: #f5f2ec;
-  --text-muted: #a8a29e;
-  --text-subtle: #78716c;
-  --accent: #f5f2ec;
-  --accent-hover: #e5dfd3;
-  --accent-fg: #141210;
-  --accent-soft: rgba(212, 168, 98, 0.14);
-  --accent-text: #dbb471;
-  --brass: #d4a862;
+  --bg: #080d0a;
+  --surface: rgba(15, 24, 19, 0.8);
+  --surface-solid: #101914;
+  --surface-muted: #17241d;
+  --surface-hover: rgba(220, 252, 231, 0.06);
+  --border: rgba(220, 252, 231, 0.085);
+  --border-strong: rgba(220, 252, 231, 0.17);
+  --sheen: rgba(187, 247, 208, 0.06);
+  --text: #eef5f0;
+  --text-muted: #9cb3a4;
+  --text-subtle: #688071;
+  --accent: #22c55e;
+  --accent-hover: #16a34a;
+  --accent-fg: #052e16;
+  --accent-soft: rgba(34, 197, 94, 0.13);
+  --accent-text: #4ade80;
+  --brand: #22c55e;
   color-scheme: dark;
 }
 
@@ -60,7 +60,7 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-accent-text: var(--accent-text);
-  --color-brass: var(--brass);
+  --color-brand: var(--brand);
   --font-sans: var(--font-space-grotesk);
   --font-serif: var(--font-instrument-serif);
   --font-mono: var(--font-jetbrains-mono);
@@ -76,10 +76,10 @@ body {
   color: var(--text);
   font-family: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
   background-image:
-    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(184, 137, 70, 0.1), transparent 60%),
-    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(168, 162, 158, 0.08), transparent 55%),
-    radial-gradient(ellipse 60% 45% at 50% 108%, rgba(184, 137, 70, 0.06), transparent 60%),
-    radial-gradient(rgba(20, 18, 16, 0.055) 1px, transparent 1px);
+    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(21, 128, 61, 0.12), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(16, 185, 129, 0.08), transparent 55%),
+    radial-gradient(ellipse 60% 45% at 50% 108%, rgba(21, 128, 61, 0.07), transparent 60%),
+    radial-gradient(rgba(15, 42, 28, 0.055) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
   background-attachment: fixed;
   transition: background-color 0.25s ease, color 0.2s ease;
@@ -89,10 +89,15 @@ body {
 
 .dark body {
   background-image:
-    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(212, 168, 98, 0.11), transparent 60%),
-    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(120, 113, 108, 0.07), transparent 55%),
-    radial-gradient(ellipse 60% 45% at 50% 108%, rgba(184, 137, 70, 0.06), transparent 60%),
-    radial-gradient(rgba(245, 242, 236, 0.04) 1px, transparent 1px);
+    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(34, 197, 94, 0.13), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(16, 185, 129, 0.07), transparent 55%),
+    radial-gradient(ellipse 60% 45% at 50% 108%, rgba(21, 128, 61, 0.08), transparent 60%),
+    radial-gradient(rgba(220, 252, 231, 0.04) 1px, transparent 1px);
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 body::before {

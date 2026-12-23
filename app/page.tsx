@@ -105,8 +105,8 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:pt-20 lg:pb-24">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-7 animate-fade-up">
-            <div className="inline-flex items-center gap-2 rounded-full border border-brass/25 bg-accent-soft px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-accent-text">
-              <span className="h-1.5 w-1.5 rounded-full bg-brass" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-accent-soft px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-accent-text">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand" />
               Curated Collection · 01
             </div>
 
@@ -161,10 +161,10 @@ export default function HomePage() {
                       Aura Studio Series
                     </div>
                     <div className="text-[10px] uppercase tracking-[0.14em] text-white/70">
-                      Matte Black &amp; Brass
+                      Studio Craft Edition
                     </div>
                   </div>
-                  <span className="font-mono text-[11px] text-amber-200/90">
+                  <span className="font-mono text-[11px] text-emerald-300/95">
                     {meta?.total ?? 12} pieces
                   </span>
                 </div>

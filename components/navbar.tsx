@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 import {
+  AuraLogo,
   ChevronDownIcon,
   LogOutIcon,
   PackageIcon,
@@ -55,15 +55,7 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <Image
-              src="/logo.jpg"
-              alt="Aura Shop"
-              width={32}
-              height={32}
-              priority
-              unoptimized
-              className="h-8 w-8 rounded-lg object-cover ring-1 ring-border"
-            />
+            <AuraLogo className="h-8 w-8 transition-transform duration-300 group-hover:scale-105" />
             <span className="text-base font-semibold tracking-tight text-text">
               Aura Shop
             </span>
@@ -81,7 +73,7 @@ export function Navbar() {
           >
             <ShoppingBagIcon className="h-4 w-4" />
             {itemCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brass px-1 font-mono text-[10px] font-semibold text-white">
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-semibold text-accent-fg shadow-xs">
                 {itemCount}
               </span>
             )}

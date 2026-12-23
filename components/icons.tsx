@@ -1,5 +1,27 @@
 type IconProps = { className?: string };
 
+export function AuraLogo({ className = "h-8 w-8" }: IconProps) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-600 via-green-700 to-emerald-950 text-white ring-1 ring-emerald-400/30 shadow-xs ${className}`}
+      aria-hidden="true"
+    >
+      <svg
+        className="h-[58%] w-[58%]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M12 3 4.5 20h3.2l1.6-3.8h5.4L16.3 20h3.2L12 3Z" />
+        <path d="M10.4 13.4 12 9.4l1.6 4" />
+      </svg>
+    </span>
+  );
+}
+
 export function SunIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
