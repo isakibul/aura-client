@@ -8,6 +8,7 @@ import { Navbar } from "@/components/navbar";
 import { CartProvider } from "@/context/cart-context";
 import { ThemeProvider } from "@/context/theme-context";
 import { ToastProvider } from "@/context/toast-context";
+import { WishlistProvider } from "@/context/wishlist-context";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -67,10 +68,12 @@ export default async function RootLayout({
           <ToastProvider>
             <AppSessionProvider session={session}>
               <CartProvider>
-                <Navbar />
-                <BagDrawer />
-                <main className="flex-1 pt-16">{children}</main>
-                <Footer />
+                <WishlistProvider>
+                  <Navbar />
+                  <BagDrawer />
+                  <main className="flex-1 pt-16">{children}</main>
+                  <Footer />
+                </WishlistProvider>
               </CartProvider>
             </AppSessionProvider>
           </ToastProvider>

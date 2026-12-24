@@ -4,12 +4,22 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
+import { MapPinIcon, TagIcon } from "@/components/icons";
 import { CheckoutPageSkeleton } from "@/components/page-skeletons";
-import { Badge, btnPrimaryCls, inputCls } from "@/components/ui";
+import { Badge, btnPrimaryCls, btnSecondaryCls, inputCls } from "@/components/ui";
 import { useCart } from "@/context/cart-context";
 import { useToast } from "@/context/toast-context";
 import { ApiError, apiRequest, tokenStorage } from "@/lib/api";
-import { Order, Product, UserProfile } from "@/lib/types";
+import {
+  CouponValidation,
+  Order,
+  Product,
+  ShippingAddress,
+  UserProfile,
+} from "@/lib/types";
+
+const FREE_SHIPPING_THRESHOLD = 100;
+const FLAT_SHIPPING_FEE = 10;
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -20,6 +30,8 @@ export default function CheckoutPage() {
   const { showToast } = useToast();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [savedAddresses, setSavedAddresses] = useState<ShippingAddress[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>("");
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
@@ -28,26 +40,62 @@ export default function CheckoutPage() {
   const [productMap, setProductMap] = useState<Record<string, Product>>({});
   const [placing, setPlacing] = useState(false);
 
+  // Coupon state
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponValidation | null>(
+    null,
+  );
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+
+  const applySavedAddress = (addr: ShippingAddress) => {
+    setSelectedAddressId(addr.id);
+    setName(addr.recipientName);
+    setPhone(addr.phone);
+    setAddress(
+      [addr.street, addr.city, addr.postalCode, addr.country]
+        .filter(Boolean)
+        .join(", "),
+    );
+  };
+
   useEffect(() => {
     if (authLoading || !user) return;
 
     let active = true;
-    const loadProfile = async () => {
+    const loadProfileAndAddresses = async () => {
       try {
-        const res = await apiRequest<UserProfile>("/users/me", { auth: true });
+        const [profileRes, addrRes] = await Promise.allSettled([
+          apiRequest<UserProfile>("/users/me", { auth: true }),
+          apiRequest<{ data: ShippingAddress[] }>("/addresses", { auth: true }),
+        ]);
         if (!active) return;
-        setProfile(res);
-        setName(res.name || user.name);
-        setAddress(res.address || "");
-        setPhone(res.phone || "");
-      } catch {
-        if (active) setName(user.name);
+
+        const addresses =
+          addrRes.status === "fulfilled" ? addrRes.value.data || [] : [];
+        setSavedAddresses(addresses);
+
+        const defaultAddr =
+          addresses.find((a) => a.isDefault) || addresses[0] || null;
+        if (profileRes.status === "fulfilled") {
+          setProfile(profileRes.value);
+          if (!defaultAddr) {
+            setName(profileRes.value.name || user.name);
+            setAddress(profileRes.value.address || "");
+            setPhone(profileRes.value.phone || "");
+          }
+        } else if (!defaultAddr) {
+          setName(user.name);
+        }
+
+        if (defaultAddr) {
+          applySavedAddress(defaultAddr);
+        }
       } finally {
         if (active) setProfileLoaded(true);
       }
     };
 
-    const timer = setTimeout(() => void loadProfile(), 0);
+    const timer = setTimeout(() => void loadProfileAndAddresses(), 0);
     return () => {
       active = false;
       clearTimeout(timer);
@@ -93,6 +141,37 @@ export default function CheckoutPage() {
     return sum + (product ? Number(product.price) * item.quantity : 0);
   }, 0);
 
+  const discount = appliedCoupon?.valid ? appliedCoupon.discount : 0;
+  const discountedSubtotal = Math.max(0, subtotal - discount);
+  const shippingFee =
+    discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_FEE;
+  const grandTotal = discountedSubtotal + shippingFee;
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    setApplyingCoupon(true);
+    try {
+      const res = await apiRequest<CouponValidation>("/coupons/validate", {
+        method: "POST",
+        body: { code, subtotal },
+      });
+      setAppliedCoupon(res);
+      showToast(
+        `Promo ${res.coupon?.code || code} applied (−$${res.discount.toFixed(2)})`,
+        "success",
+      );
+    } catch (error) {
+      setAppliedCoupon(null);
+      showToast(
+        error instanceof ApiError ? error.message : "Invalid promo code",
+        "error",
+      );
+    } finally {
+      setApplyingCoupon(false);
+    }
+  };
+
   const handlePlaceOrder = async (e: FormEvent) => {
     e.preventDefault();
     if (!user) {
@@ -136,6 +215,9 @@ export default function CheckoutPage() {
           shippingPhone: phone.trim() || undefined,
           shippingAddress: address.trim() || undefined,
           paymentMethod,
+          ...(appliedCoupon?.valid && appliedCoupon.coupon?.code
+            ? { couponCode: appliedCoupon.coupon.code }
+            : {}),
         },
         auth: true,
       });
@@ -194,8 +276,57 @@ export default function CheckoutPage() {
         onSubmit={(e) => void handlePlaceOrder(e)}
         className="grid gap-8 lg:grid-cols-12"
       >
-        <div className="rounded-xl border border-border bg-surface p-6 shadow-2xs space-y-5 lg:col-span-7">
-          <h2 className="text-sm font-semibold text-text">Shipping Details</h2>
+        <div className="glass-card rounded-2xl p-6 space-y-5 lg:col-span-7">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-text">
+              Shipping Details
+            </h2>
+            <Link
+              href="/profile"
+              className="text-xs font-medium text-accent-text hover:underline"
+            >
+              Manage addresses
+            </Link>
+          </div>
+
+          {savedAddresses.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
+                <MapPinIcon className="h-3.5 w-3.5 text-accent-text" />
+                Saved addresses
+              </div>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {savedAddresses.map((addr) => {
+                  const selected = selectedAddressId === addr.id;
+                  return (
+                    <button
+                      key={addr.id}
+                      type="button"
+                      onClick={() => applySavedAddress(addr)}
+                      className={`rounded-xl border p-3 text-left text-xs transition-colors cursor-pointer ${
+                        selected
+                          ? "border-accent bg-accent-soft/60"
+                          : "border-border bg-surface hover:border-border-strong"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-text">
+                          {addr.label}
+                        </span>
+                        {addr.isDefault && <Badge tone="accent">Default</Badge>}
+                      </div>
+                      <div className="mt-1 text-text-muted truncate">
+                        {addr.recipientName} · {addr.phone}
+                      </div>
+                      <div className="text-text-subtle truncate">
+                        {addr.street}, {addr.city}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-text-muted">
@@ -205,7 +336,10 @@ export default function CheckoutPage() {
               type="text"
               required
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setSelectedAddressId("");
+                setName(e.target.value);
+              }}
               className={inputCls}
             />
           </div>
@@ -218,8 +352,11 @@ export default function CheckoutPage() {
               type="text"
               required
               value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="123 Main St, City, Country"
+              onChange={(e) => {
+                setSelectedAddressId("");
+                setAddress(e.target.value);
+              }}
+              placeholder="House 12, Road 4, Dhanmondi, Dhaka"
               className={inputCls}
             />
           </div>
@@ -232,14 +369,17 @@ export default function CheckoutPage() {
               type="text"
               required
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+1 555 0100"
+              onChange={(e) => {
+                setSelectedAddressId("");
+                setPhone(e.target.value);
+              }}
+              placeholder="+880 1700 000000"
               className={inputCls}
             />
           </div>
 
           <div className="rounded-lg border border-border bg-surface-muted/60 px-4 py-3 text-xs text-text-muted">
-            Confirmation email will be sent to{" "}
+            Confirmation &amp; shipping updates will be sent to{" "}
             <strong className="font-mono text-text">{user.email}</strong>
           </div>
 
@@ -288,7 +428,7 @@ export default function CheckoutPage() {
                     <Badge>Soon</Badge>
                   </div>
                   <p className="text-xs text-text-subtle">
-                    Cards &amp; instant checkout coming soon.
+                    Cards &amp; MFS checkout coming soon.
                   </p>
                 </div>
               </div>
@@ -297,12 +437,12 @@ export default function CheckoutPage() {
         </div>
 
         <div className="lg:col-span-5">
-          <div className="rounded-xl border border-border bg-surface p-6 shadow-2xs space-y-5 sticky top-24">
+          <div className="glass-card rounded-2xl p-6 space-y-5 sticky top-24">
             <h2 className="text-sm font-semibold text-text">
               Order Summary ({items.length})
             </h2>
 
-            <div className="space-y-3 max-h-64 overflow-y-auto pr-1 divide-y divide-border">
+            <div className="space-y-3 max-h-56 overflow-y-auto pr-1 divide-y divide-border">
               {items.map((item) => {
                 const product = productMap[item.productId];
                 const price = product ? Number(product.price) : 0;
@@ -328,6 +468,52 @@ export default function CheckoutPage() {
               })}
             </div>
 
+            {/* Promo Code */}
+            <div className="border-t border-border pt-4 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
+                <TagIcon className="h-3.5 w-3.5 text-accent-text" />
+                Promo code
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  placeholder="WELCOME10"
+                  className={`${inputCls} font-mono uppercase text-xs`}
+                />
+                {appliedCoupon?.valid ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAppliedCoupon(null);
+                      setCouponInput("");
+                    }}
+                    className={btnSecondaryCls}
+                  >
+                    Remove
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={applyingCoupon || !couponInput.trim()}
+                    onClick={() => void handleApplyCoupon()}
+                    className={btnSecondaryCls}
+                  >
+                    {applyingCoupon ? "..." : "Apply"}
+                  </button>
+                )}
+              </div>
+              {appliedCoupon?.valid && appliedCoupon.coupon && (
+                <p className="text-[11px] text-accent-text">
+                  Applied <strong>{appliedCoupon.coupon.code}</strong>
+                  {appliedCoupon.coupon.description
+                    ? ` — ${appliedCoupon.coupon.description}`
+                    : ""}
+                </p>
+              )}
+            </div>
+
             <div className="space-y-2 border-t border-border pt-4 text-sm">
               <div className="flex justify-between text-text-muted">
                 <span>Subtotal</span>
@@ -335,11 +521,23 @@ export default function CheckoutPage() {
                   ${subtotal.toFixed(2)}
                 </span>
               </div>
+              {discount > 0 && (
+                <div className="flex justify-between text-accent-text">
+                  <span>Discount ({appliedCoupon?.coupon?.code})</span>
+                  <span className="font-mono tabular-nums">
+                    −${discount.toFixed(2)}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between text-text-muted">
                 <span>Shipping</span>
-                <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                  Free
-                </span>
+                {shippingFee === 0 ? (
+                  <span className="font-medium text-accent-text">Free</span>
+                ) : (
+                  <span className="font-mono text-text tabular-nums">
+                    ${shippingFee.toFixed(2)}
+                  </span>
+                )}
               </div>
               <div className="flex justify-between text-text-muted">
                 <span>Payment</span>
@@ -348,7 +546,7 @@ export default function CheckoutPage() {
               <div className="flex justify-between text-text font-semibold text-base pt-2.5 border-t border-border">
                 <span>Total</span>
                 <span className="font-mono tabular-nums">
-                  ${subtotal.toFixed(2)}
+                  ${grandTotal.toFixed(2)}
                 </span>
               </div>
             </div>

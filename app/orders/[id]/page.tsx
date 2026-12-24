@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { PrinterIcon } from "@/components/icons";
 import { OrderDetailsSkeleton } from "@/components/page-skeletons";
 import { btnPrimaryCls, btnSecondaryCls } from "@/components/ui";
 import { useCart } from "@/context/cart-context";
@@ -122,7 +123,7 @@ export default function OrderDetailsPage() {
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 space-y-6">
       <Link
         href="/orders"
-        className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text transition-colors"
+        className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text transition-colors print:hidden"
       >
         ← Back to orders
       </Link>
@@ -146,7 +147,15 @@ export default function OrderDetailsPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className={btnSecondaryCls}
+            >
+              <PrinterIcon className="h-3.5 w-3.5" />
+              Invoice
+            </button>
             <button
               type="button"
               onClick={() => void handleReorder()}
@@ -170,28 +179,43 @@ export default function OrderDetailsPage() {
 
         {order.status === "CANCELLED" ? (
           <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
-            This order was cancelled.
+            This order was cancelled
+            {order.cancelReason ? ` — Reason: ${order.cancelReason}` : "."}
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {STEPS.map((step, idx) => {
-              const reached = idx <= currentStepIndex;
-              return (
-                <div
-                  key={step}
-                  className={`rounded-xl border px-3 py-2.5 text-center text-xs font-medium ${
-                    reached
-                      ? "border-accent/30 bg-accent-soft text-accent-text"
-                      : "border-border bg-surface-muted/40 text-text-subtle"
-                  }`}
-                >
-                  <div className="font-mono text-[10px] opacity-70 mb-0.5">
-                    0{idx + 1}
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {STEPS.map((step, idx) => {
+                const reached = idx <= currentStepIndex;
+                return (
+                  <div
+                    key={step}
+                    className={`rounded-xl border px-3 py-2.5 text-center text-xs font-medium ${
+                      reached
+                        ? "border-accent/30 bg-accent-soft text-accent-text"
+                        : "border-border bg-surface-muted/40 text-text-subtle"
+                    }`}
+                  >
+                    <div className="font-mono text-[10px] opacity-70 mb-0.5">
+                      0{idx + 1}
+                    </div>
+                    <div>{step}</div>
                   </div>
-                  <div>{step}</div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+            {(order.carrier || order.trackingNumber) && (
+              <div className="rounded-xl border border-brand/25 bg-accent-soft/50 px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium text-accent-text">
+                  Shipment Tracking
+                </span>
+                <span className="font-mono text-text">
+                  {[order.carrier, order.trackingNumber]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </div>
+            )}
           </div>
         )}
 
@@ -241,6 +265,24 @@ export default function OrderDetailsPage() {
               <span>Subtotal</span>
               <span className="font-mono text-text tabular-nums">
                 ${Number(order.subtotal).toFixed(2)}
+              </span>
+            </div>
+            {Number(order.discount || 0) > 0 && (
+              <div className="flex justify-between text-accent-text">
+                <span>
+                  Discount{order.couponCode ? ` (${order.couponCode})` : ""}
+                </span>
+                <span className="font-mono tabular-nums">
+                  −${Number(order.discount).toFixed(2)}
+                </span>
+              </div>
+            )}
+            <div className="flex justify-between text-text-muted">
+              <span>Shipping</span>
+              <span className="font-mono text-text tabular-nums">
+                {Number(order.shippingFee || 0) === 0
+                  ? "Free"
+                  : `$${Number(order.shippingFee).toFixed(2)}`}
               </span>
             </div>
             <div className="flex justify-between text-text-muted">

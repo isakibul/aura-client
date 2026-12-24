@@ -184,3 +184,18 @@ select:-webkit-autofill {
   caret-color: var(--text);
   transition: background-color 9999s ease-in-out 0s;
 }
+
+@media print {
+  header,
+  footer,
+  body::before {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  main {
+    padding-top: 0 !important;
+  }
+}

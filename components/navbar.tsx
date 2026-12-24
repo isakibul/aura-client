@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   AuraLogo,
   ChevronDownIcon,
+  HeartIcon,
   LogOutIcon,
   PackageIcon,
   ShoppingBagIcon,
@@ -13,6 +14,7 @@ import {
 } from "@/components/icons";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useCart } from "@/context/cart-context";
+import { useWishlist } from "@/context/wishlist-context";
 
 const getInitials = (name: string) =>
   name
@@ -26,6 +28,7 @@ export function Navbar() {
   const { data: session, status } = useSession();
   const user = !session?.error ? (session?.user ?? null) : null;
   const { itemCount, openDrawer } = useCart();
+  const { items: wishlistItems } = useWishlist();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -64,6 +67,22 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+
+          {user && (
+            <Link
+              href="/wishlist"
+              aria-label="Saved items"
+              title="Saved items"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-muted hover:bg-accent hover:text-accent-fg hover:border-accent transition-colors"
+            >
+              <HeartIcon className="h-4 w-4" />
+              {wishlistItems.length > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-semibold text-accent-fg shadow-xs">
+                  {wishlistItems.length}
+                </span>
+              )}
+            </Link>
+          )}
 
           <button
             type="button"
@@ -133,6 +152,14 @@ export function Navbar() {
                   >
                     <PackageIcon className="h-4 w-4" />
                     My Orders
+                  </Link>
+                  <Link
+                    href="/wishlist"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-text-muted hover:bg-surface-hover hover:text-text transition-colors"
+                  >
+                    <HeartIcon className="h-4 w-4" />
+                    Saved Items
                   </Link>
 
                   <div className="my-1 border-t border-border" />
