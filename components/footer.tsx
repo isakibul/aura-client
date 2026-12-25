@@ -17,8 +17,9 @@ export function Footer() {
   };
 
   return (
-    <footer className="mt-auto border-t border-border bg-surface-solid/90 backdrop-blur-md pt-14 pb-10">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:grid-cols-2 lg:grid-cols-12 sm:px-6">
+    <footer className="mt-auto border-t border-border bg-surface-solid/90 backdrop-blur-md">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
         {/* Brand & Trust */}
         <div className="lg:col-span-4 space-y-4">
           <Link href="/" className="inline-flex items-center gap-2.5">
@@ -150,11 +151,12 @@ export function Footer() {
             </form>
           )}
         </div>
-      </div>
+        </div>
 
-      <div className="mx-auto mt-12 flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-border px-4 pt-6 text-xs text-text-subtle sm:flex-row sm:px-6">
-        <p>© {new Date().getFullYear()} Aura Shop. All rights reserved.</p>
-        <p>Free shipping over $100 · Cash on Delivery · 1-Year Aura Care</p>
+        <div className="mt-14 flex flex-col items-center justify-between gap-2 border-t border-border pt-8 text-xs text-text-subtle sm:flex-row">
+          <p>© {new Date().getFullYear()} Aura Shop. All rights reserved.</p>
+          <p>Free shipping over $100 · Cash on Delivery · 1-Year Aura Care</p>
+        </div>
       </div>
     </footer>
   );
