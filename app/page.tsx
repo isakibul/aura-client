@@ -26,13 +26,6 @@ import { Category, PaginationMeta, Product } from "@/lib/types";
 
 type SortMode = "newest" | "price_asc" | "price_desc" | "rating";
 
-const CATEGORY_PREVIEW_IMAGE: Record<string, string> = {
-  "input-control": "/products/mech-keyboard.jpg",
-  "audio-video": "/products/studio-headphones.jpg",
-  "power-connectivity": "/products/thunderbolt-dock.jpg",
-  "desk-architecture": "/products/desk-lamp.jpg",
-};
-
 const PRICE_PRESETS = [
   { label: "Any price", min: "", max: "" },
   { label: "Under $100", min: "", max: "100" },
@@ -49,6 +42,9 @@ function HomePageContent() {
   const { showToast } = useToast();
 
   const [categories, setCategories] = useState<Category[]>([]);
+  const [categoryPreviews, setCategoryPreviews] = useState<
+    Record<string, string>
+  >({});
   const [deals, setDeals] = useState<Product[]>([]);
   const [allBrands, setAllBrands] = useState<string[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -103,6 +99,14 @@ function HomePageContent() {
           new Set(list.map((p) => p.brand).filter((b): b is string => Boolean(b))),
         ).sort();
         setAllBrands(brands);
+
+        const previews: Record<string, string> = {};
+        for (const p of list) {
+          if (p.category?.slug && p.imageUrl && !previews[p.category.slug]) {
+            previews[p.category.slug] = p.imageUrl;
+          }
+        }
+        setCategoryPreviews(previews);
       })
       .catch(() => undefined);
   }, []);
@@ -336,8 +340,7 @@ function HomePageContent() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((cat) => {
-              const preview =
-                CATEGORY_PREVIEW_IMAGE[cat.slug] || "/products/mech-keyboard.jpg";
+              const preview = categoryPreviews[cat.slug] || null;
               const isSelected = activeCategory === cat.slug;
               return (
                 <button
@@ -350,14 +353,18 @@ function HomePageContent() {
                       : "border-border bg-surface-solid hover:border-accent hover:shadow-md"
                   }`}
                 >
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface-muted border border-border">
-                    <Image
-                      src={preview}
-                      alt={cat.name}
-                      fill
-                      unoptimized
-                      className="object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface-muted border border-border flex items-center justify-center">
+                    {preview ? (
+                      <Image
+                        src={preview}
+                        alt={cat.name}
+                        fill
+                        unoptimized
+                        className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                    ) : (
+                      <ShoppingBagIcon className="h-5 w-5 text-text-subtle" />
+                    )}
                   </div>
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-text group-hover:text-accent-text transition-colors truncate">
