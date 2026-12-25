@@ -350,7 +350,7 @@ export function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex h-9 items-center justify-center rounded-full bg-accent px-4 text-sm font-medium text-accent-fg hover:bg-accent-hover active:scale-[0.98] transition-all"
+                className="inline-flex h-9 items-center justify-center rounded-full bg-accent px-4 text-sm font-medium capitalize text-accent-fg hover:bg-accent-hover active:scale-[0.98] transition-all"
               >
                 Sign in
               </Link>

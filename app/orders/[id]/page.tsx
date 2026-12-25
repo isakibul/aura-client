@@ -169,7 +169,7 @@ export default function OrderDetailsPage() {
                 type="button"
                 onClick={() => setConfirmCancel(true)}
                 disabled={cancelling}
-                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 disabled:opacity-50 cursor-pointer"
+                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium capitalize text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 disabled:opacity-50 cursor-pointer"
               >
                 {cancelling ? "Cancelling..." : "Cancel order"}
               </button>

@@ -186,7 +186,7 @@ export function ProductCard({
             type="button"
             disabled={adding || !product.inventoryId || outOfStock}
             onClick={(e) => onAddToBag(e, product)}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-muted/70 px-3.5 py-2 text-xs font-semibold text-text hover:bg-accent hover:text-accent-fg hover:border-accent active:scale-[0.98] disabled:opacity-45 disabled:hover:bg-surface-muted/70 disabled:hover:text-text disabled:hover:border-border transition-all cursor-pointer"
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-muted/70 px-3.5 py-2 text-xs font-semibold capitalize text-text hover:bg-accent hover:text-accent-fg hover:border-accent active:scale-[0.98] disabled:opacity-45 disabled:hover:bg-surface-muted/70 disabled:hover:text-text disabled:hover:border-border transition-all cursor-pointer"
           >
             <ShoppingBagIcon className="h-3.5 w-3.5" />
             {adding

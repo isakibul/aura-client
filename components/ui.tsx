@@ -8,13 +8,13 @@ export const selectCls =
   "rounded-none border-0 border-b border-border-strong bg-transparent px-1 py-2 text-sm text-text focus:border-brand focus:outline-none transition-colors cursor-pointer";
 
 export const btnPrimaryCls =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer shadow-sm shadow-accent/20";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium capitalize text-accent-fg hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer shadow-sm shadow-accent/20";
 
 export const btnSecondaryCls =
-  "inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-surface backdrop-blur-xs px-3.5 py-1.5 text-sm font-medium text-text hover:bg-accent hover:text-accent-fg hover:border-accent active:scale-[0.98] disabled:opacity-50 disabled:hover:bg-surface disabled:hover:text-text disabled:hover:border-border transition-all cursor-pointer";
+  "inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-surface backdrop-blur-xs px-3.5 py-1.5 text-sm font-medium capitalize text-text hover:bg-accent hover:text-accent-fg hover:border-accent active:scale-[0.98] disabled:opacity-50 disabled:hover:bg-surface disabled:hover:text-text disabled:hover:border-border transition-all cursor-pointer";
 
 export const btnGhostCls =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-text-muted hover:bg-accent hover:text-accent-fg disabled:opacity-50 transition-colors cursor-pointer";
+  "inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium capitalize text-text-muted hover:bg-accent hover:text-accent-fg disabled:opacity-50 transition-colors cursor-pointer";
 
 type BadgeTone = "neutral" | "success" | "warning" | "danger" | "info" | "accent";
 
