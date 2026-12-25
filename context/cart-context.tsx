@@ -18,6 +18,7 @@ type CartContextValue = {
   drawerOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
+  isInCart: (productId: string) => boolean;
   refreshCart: () => Promise<void>;
   addToCart: (
     productId: string,
@@ -110,6 +111,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [items],
   );
 
+  const inCartIdSet = useMemo(
+    () => new Set(items.map((item) => item.productId)),
+    [items],
+  );
+
+  const isInCart = useCallback(
+    (productId: string) => inCartIdSet.has(productId),
+    [inCartIdSet],
+  );
+
   return (
     <CartContext.Provider
       value={{
@@ -119,6 +130,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         drawerOpen,
         openDrawer,
         closeDrawer,
+        isInCart,
         refreshCart,
         addToCart,
         updateQuantity,

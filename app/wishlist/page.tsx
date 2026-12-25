@@ -15,7 +15,7 @@ export default function WishlistPage() {
   const { data: session, status } = useSession();
   const user = !session?.error ? (session?.user ?? null) : null;
   const { items, loading, toggleWishlist } = useWishlist();
-  const { addToCart, openDrawer } = useCart();
+  const { addToCart, isInCart } = useCart();
   const { showToast } = useToast();
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -107,14 +107,17 @@ export default function WishlistPage() {
                 <div className="flex items-center gap-2 px-1 pb-1">
                   <button
                     type="button"
-                    disabled={busyId === product.id || !product.inventoryId}
+                    disabled={
+                      isInCart(product.id) ||
+                      busyId === product.id ||
+                      !product.inventoryId
+                    }
                     onClick={async () => {
-                      if (!product.inventoryId) return;
+                      if (isInCart(product.id) || !product.inventoryId) return;
                       setBusyId(product.id);
                       try {
                         await addToCart(product.id, product.inventoryId, 1);
                         showToast(`${product.name} added to bag`, "success");
-                        openDrawer();
                       } catch (err) {
                         showToast(
                           err instanceof ApiError ? err.message : "Failed to add",
@@ -127,7 +130,7 @@ export default function WishlistPage() {
                     className={`${btnPrimaryCls} flex-1 py-1.5 text-xs`}
                   >
                     <PlusIcon className="h-3.5 w-3.5" />
-                    Add to bag
+                    {isInCart(product.id) ? "In Bag" : "Add to bag"}
                   </button>
                   <button
                     type="button"

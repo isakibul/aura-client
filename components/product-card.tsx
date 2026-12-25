@@ -8,6 +8,7 @@ import type { Product } from "@/lib/types";
 type ProductCardProps = {
   product: Product;
   saved: boolean;
+  inBag?: boolean;
   adding?: boolean;
   togglingWishlist?: boolean;
   onAddToBag: (e: React.MouseEvent, product: Product) => void;
@@ -18,6 +19,7 @@ type ProductCardProps = {
 export function ProductCard({
   product,
   saved,
+  inBag = false,
   adding = false,
   togglingWishlist = false,
   onAddToBag,
@@ -184,16 +186,22 @@ export function ProductCard({
         <div className="mt-4 pt-3 border-t border-border">
           <button
             type="button"
-            disabled={adding || !product.inventoryId || outOfStock}
+            disabled={inBag || adding || !product.inventoryId || outOfStock}
             onClick={(e) => onAddToBag(e, product)}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-muted/70 px-3.5 py-2 text-xs font-semibold capitalize text-text hover:bg-accent hover:text-accent-fg hover:border-accent active:scale-[0.98] disabled:opacity-45 disabled:hover:bg-surface-muted/70 disabled:hover:text-text disabled:hover:border-border transition-all cursor-pointer"
+            className={`flex w-full items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold capitalize transition-all ${
+              inBag
+                ? "border-brand/30 bg-accent-soft text-accent-text cursor-default"
+                : "border-border bg-surface-muted/70 text-text hover:bg-accent hover:text-accent-fg hover:border-accent active:scale-[0.98] disabled:opacity-45 disabled:hover:bg-surface-muted/70 disabled:hover:text-text disabled:hover:border-border cursor-pointer"
+            }`}
           >
             <ShoppingBagIcon className="h-3.5 w-3.5" />
-            {adding
-              ? "Adding..."
-              : outOfStock
-                ? "Out of stock"
-                : "Add to bag"}
+            {inBag
+              ? "In Bag"
+              : adding
+                ? "Adding..."
+                : outOfStock
+                  ? "Out Of Stock"
+                  : "Add To Bag"}
           </button>
         </div>
       </div>

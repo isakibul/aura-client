@@ -27,7 +27,7 @@ export function ProductDetailClient({ productId }: { productId: string }) {
   const router = useRouter();
   const { data: session } = useSession();
   const user = !session?.error ? (session?.user ?? null) : null;
-  const { addToCart } = useCart();
+  const { addToCart, isInCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const { showToast } = useToast();
 
@@ -109,6 +109,11 @@ export function ProductDetailClient({ productId }: { productId: string }) {
   const handleAdd = async (goToCart = false) => {
     if (!product?.inventoryId) {
       showToast("Inventory is not available for this item", "error");
+      return;
+    }
+
+    if (isInCart(product.id)) {
+      if (goToCart) router.push("/cart");
       return;
     }
 
@@ -214,6 +219,7 @@ export function ProductDetailClient({ productId }: { productId: string }) {
       ? Math.round(((compareAt - price) / compareAt) * 100)
       : null;
   const saved = isWishlisted(product.id);
+  const inBag = isInCart(product.id);
   const gallery =
     product.images && product.images.length > 0
       ? product.images
@@ -422,10 +428,10 @@ export function ProductDetailClient({ productId }: { productId: string }) {
               <button
                 type="button"
                 onClick={() => void handleAdd(false)}
-                disabled={submitting || stock <= 0 || !product.inventoryId}
+                disabled={inBag || submitting || stock <= 0 || !product.inventoryId}
                 className={`${btnSecondaryCls} flex-1 py-2.5`}
               >
-                {submitting ? "Adding..." : "Add to bag"}
+                {inBag ? "In Bag" : submitting ? "Adding..." : "Add to bag"}
               </button>
 
               <button
@@ -773,11 +779,12 @@ export function ProductDetailClient({ productId }: { productId: string }) {
                 key={item.id}
                 product={item}
                 saved={isWishlisted(item.id)}
+                inBag={isInCart(item.id)}
                 adding={addingRelatedId === item.id}
                 onAddToBag={async (e, p) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  if (!p.inventoryId) return;
+                  if (isInCart(p.id) || !p.inventoryId) return;
                   setAddingRelatedId(p.id);
                   try {
                     await addToCart(p.id, p.inventoryId, 1);
@@ -882,11 +889,17 @@ export function ProductDetailClient({ productId }: { productId: string }) {
           <button
             type="button"
             onClick={() => void handleAdd(false)}
-            disabled={submitting || stock <= 0 || !product.inventoryId}
+            disabled={inBag || submitting || stock <= 0 || !product.inventoryId}
             className={`${btnPrimaryCls} shrink-0 px-5 py-2.5 text-xs`}
           >
             <ShoppingBagIcon className="h-3.5 w-3.5" />
-            {submitting ? "Adding..." : stock <= 0 ? "Sold out" : "Add to bag"}
+            {inBag
+              ? "In Bag"
+              : submitting
+                ? "Adding..."
+                : stock <= 0
+                  ? "Sold out"
+                  : "Add to bag"}
           </button>
         </div>
       </div>

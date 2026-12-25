@@ -37,7 +37,7 @@ function HomePageContent() {
   const searchParams = useSearchParams();
   const { data: session } = useSession();
   const user = !session?.error ? (session?.user ?? null) : null;
-  const { addToCart, openDrawer } = useCart();
+  const { addToCart, isInCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const { showToast } = useToast();
 
@@ -189,6 +189,7 @@ function HomePageContent() {
   const handleQuickAdd = async (e: React.MouseEvent, product: Product) => {
     e.preventDefault();
     e.stopPropagation();
+    if (isInCart(product.id)) return;
     if (!product.inventoryId) {
       showToast("Inventory is not linked for this product", "error");
       return;
@@ -198,7 +199,6 @@ function HomePageContent() {
     try {
       await addToCart(product.id, product.inventoryId, 1);
       showToast(`${product.name} added to your bag`, "success");
-      openDrawer();
     } catch (error) {
       showToast(
         error instanceof ApiError ? error.message : "Failed to add to bag",
@@ -719,6 +719,7 @@ function HomePageContent() {
                     key={product.id}
                     product={product}
                     saved={isWishlisted(product.id)}
+                    inBag={isInCart(product.id)}
                     adding={addingId === product.id}
                     togglingWishlist={togglingWishlistId === product.id}
                     onAddToBag={(e, p) => void handleQuickAdd(e, p)}
