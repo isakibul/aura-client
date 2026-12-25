@@ -3,44 +3,44 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f4f7fb;
+  --bg: #f3f5f9;
   --surface: rgba(255, 255, 255, 0.86);
   --surface-solid: #ffffff;
-  --surface-muted: #e8eff8;
-  --surface-hover: rgba(15, 29, 58, 0.045);
-  --border: rgba(15, 29, 58, 0.085);
-  --border-strong: rgba(15, 29, 58, 0.17);
+  --surface-muted: #e5eaf2;
+  --surface-hover: rgba(11, 21, 38, 0.045);
+  --border: rgba(11, 21, 38, 0.09);
+  --border-strong: rgba(11, 21, 38, 0.18);
   --sheen: rgba(255, 255, 255, 0.82);
-  --text: #0f172a;
-  --text-muted: #475569;
+  --text: #0b1526;
+  --text-muted: #3f506b;
   --text-subtle: #64748b;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
+  --accent: #162d54;
+  --accent-hover: #0e1f3d;
   --accent-fg: #f8fafc;
-  --accent-soft: rgba(37, 99, 235, 0.11);
-  --accent-text: #1d4ed8;
-  --brand: #2563eb;
+  --accent-soft: rgba(22, 45, 84, 0.1);
+  --accent-text: #162d54;
+  --brand: #1e3a6d;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #070b14;
-  --surface: rgba(15, 23, 42, 0.8);
-  --surface-solid: #0f172a;
-  --surface-muted: #17223a;
+  --bg: #060912;
+  --surface: rgba(12, 19, 36, 0.84);
+  --surface-solid: #0c1426;
+  --surface-muted: #13203b;
   --surface-hover: rgba(219, 234, 254, 0.06);
-  --border: rgba(219, 234, 254, 0.09);
-  --border-strong: rgba(219, 234, 254, 0.18);
-  --sheen: rgba(191, 219, 254, 0.06);
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --text-subtle: #64748b;
-  --accent: #3b82f6;
-  --accent-hover: #2563eb;
-  --accent-fg: #ffffff;
-  --accent-soft: rgba(59, 130, 246, 0.15);
-  --accent-text: #60a5fa;
-  --brand: #3b82f6;
+  --border: rgba(191, 219, 254, 0.09);
+  --border-strong: rgba(191, 219, 254, 0.18);
+  --sheen: rgba(191, 219, 254, 0.05);
+  --text: #edf2fa;
+  --text-muted: #90a2bf;
+  --text-subtle: #5d7090;
+  --accent: #244785;
+  --accent-hover: #1c386b;
+  --accent-fg: #f8fafc;
+  --accent-soft: rgba(36, 71, 133, 0.24);
+  --accent-text: #7aa6eb;
+  --brand: #3b67b0;
   color-scheme: dark;
 }
 
@@ -77,10 +77,10 @@ body {
   color: var(--text);
   font-family: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
   background-image:
-    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(37, 99, 235, 0.11), transparent 60%),
-    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(14, 165, 233, 0.08), transparent 55%),
-    radial-gradient(ellipse 60% 45% at 50% 108%, rgba(37, 99, 235, 0.07), transparent 60%),
-    radial-gradient(rgba(15, 29, 58, 0.055) 1px, transparent 1px);
+    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(22, 45, 84, 0.1), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(30, 58, 109, 0.07), transparent 55%),
+    radial-gradient(ellipse 60% 45% at 50% 108%, rgba(22, 45, 84, 0.06), transparent 60%),
+    radial-gradient(rgba(11, 21, 38, 0.055) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
   background-attachment: fixed;
   transition: background-color 0.25s ease, color 0.2s ease;
@@ -90,10 +90,10 @@ body {
 
 .dark body {
   background-image:
-    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(59, 130, 246, 0.14), transparent 60%),
-    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(14, 165, 233, 0.08), transparent 55%),
-    radial-gradient(ellipse 60% 45% at 50% 108%, rgba(37, 99, 235, 0.09), transparent 60%),
-    radial-gradient(rgba(219, 234, 254, 0.04) 1px, transparent 1px);
+    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(36, 71, 133, 0.18), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(30, 58, 109, 0.11), transparent 55%),
+    radial-gradient(ellipse 60% 45% at 50% 108%, rgba(22, 45, 84, 0.14), transparent 60%),
+    radial-gradient(rgba(191, 219, 254, 0.035) 1px, transparent 1px);
 }
 
 ::selection {

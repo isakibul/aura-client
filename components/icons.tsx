@@ -3,7 +3,7 @@ type IconProps = { className?: string };
 export function AuraLogo({ className = "h-8 w-8" }: IconProps) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-900 text-white ring-1 ring-blue-400/30 shadow-xs ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#234175] via-[#162d54] to-[#081226] text-white ring-1 ring-blue-300/20 shadow-xs ${className}`}
       aria-hidden="true"
     >
       <svg
