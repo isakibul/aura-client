@@ -1,62 +1,160 @@
+"use client";
+
 import Link from "next/link";
+import { FormEvent, useState } from "react";
 import { AuraLogo } from "@/components/icons";
+import { btnPrimaryCls, inputCls } from "@/components/ui";
 
 export function Footer() {
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e: FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubscribed(true);
+    setEmail("");
+  };
+
   return (
-    <footer className="mt-auto border-t border-border bg-surface backdrop-blur-md py-12">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-3 sm:px-6">
-        <div className="space-y-3">
+    <footer className="mt-auto border-t border-border bg-surface-solid/90 backdrop-blur-md pt-14 pb-10">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:grid-cols-2 lg:grid-cols-12 sm:px-6">
+        {/* Brand & Trust */}
+        <div className="lg:col-span-4 space-y-4">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <AuraLogo className="h-7 w-7" />
-            <span className="text-sm font-semibold text-text">Aura Shop</span>
+            <span className="text-base font-semibold tracking-tight text-text">
+              Aura Shop
+            </span>
           </Link>
           <p className="text-xs text-text-muted leading-relaxed max-w-xs">
-            Curated hardware, workspace setups, and everyday essentials with live
-            inventory and fast order fulfillment.
+            Curated workspace hardware, studio audio, and everyday desk
+            essentials with live stock reservation and fast dispatch.
           </p>
+          <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-medium text-text-muted">
+            <span className="rounded-md border border-border bg-surface-muted/70 px-2.5 py-1">
+              Cash on Delivery
+            </span>
+            <span className="rounded-md border border-border bg-surface-muted/70 px-2.5 py-1">
+              Express Courier
+            </span>
+            <span className="rounded-md border border-border bg-surface-muted/70 px-2.5 py-1">
+              30-Day Returns
+            </span>
+          </div>
         </div>
 
-        <div className="space-y-2.5 text-sm">
+        {/* Shop Categories */}
+        <div className="lg:col-span-2 space-y-3">
           <div className="text-xs font-semibold uppercase tracking-wider text-text">
-            Shop
+            Categories
           </div>
-          <div className="flex flex-col gap-1.5 text-xs text-text-muted">
-            <Link href="/" className="hover:text-text transition-colors">
-              All Products
+          <div className="flex flex-col gap-2 text-xs text-text-muted">
+            <Link
+              href="/?category=input-control#catalog"
+              className="hover:text-accent-text transition-colors"
+            >
+              Input &amp; Control
             </Link>
-            <Link href="/cart" className="hover:text-text transition-colors">
-              Shopping Bag
+            <Link
+              href="/?category=audio-video#catalog"
+              className="hover:text-accent-text transition-colors"
+            >
+              Audio &amp; Video
             </Link>
-            <Link href="/orders" className="hover:text-text transition-colors">
-              Order History
+            <Link
+              href="/?category=power-connectivity#catalog"
+              className="hover:text-accent-text transition-colors"
+            >
+              Power &amp; Connectivity
+            </Link>
+            <Link
+              href="/?category=desk-architecture#catalog"
+              className="hover:text-accent-text transition-colors"
+            >
+              Desk Architecture
+            </Link>
+            <Link
+              href="/?deals=1#catalog"
+              className="font-medium text-accent-text hover:underline"
+            >
+              Deals &amp; Offers
             </Link>
           </div>
         </div>
 
-        <div className="space-y-2.5 text-sm">
+        {/* Customer Care */}
+        <div className="lg:col-span-2 space-y-3">
           <div className="text-xs font-semibold uppercase tracking-wider text-text">
             Account
           </div>
-          <div className="flex flex-col gap-1.5 text-xs text-text-muted">
-            <Link href="/profile" className="hover:text-text transition-colors">
-              Account Settings
-            </Link>
-            <Link href="/login" className="hover:text-text transition-colors">
-              Sign in
+          <div className="flex flex-col gap-2 text-xs text-text-muted">
+            <Link
+              href="/orders"
+              className="hover:text-accent-text transition-colors"
+            >
+              My Orders
             </Link>
             <Link
-              href="/register"
-              className="hover:text-text transition-colors"
+              href="/wishlist"
+              className="hover:text-accent-text transition-colors"
             >
-              Create Account
+              Saved Items
+            </Link>
+            <Link
+              href="/cart"
+              className="hover:text-accent-text transition-colors"
+            >
+              Shopping Bag
+            </Link>
+            <Link
+              href="/profile"
+              className="hover:text-accent-text transition-colors"
+            >
+              Account Settings
             </Link>
           </div>
         </div>
+
+        {/* Newsletter / First-order Promo */}
+        <div className="lg:col-span-4 space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-text">
+            Unlock 10% Off
+          </div>
+          <p className="text-xs text-text-muted leading-relaxed">
+            Subscribe for restock alerts, studio drops, and your welcome promo
+            code.
+          </p>
+          {subscribed ? (
+            <div className="rounded-xl border border-brand/25 bg-accent-soft px-3.5 py-2.5 text-xs text-accent-text">
+              Welcome aboard! Use code{" "}
+              <strong className="font-mono">WELCOME10</strong> at checkout for
+              10% off.
+            </div>
+          ) : (
+            <form onSubmit={handleSubscribe} className="flex items-end gap-2">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className={`${inputCls} text-xs`}
+              />
+              <button
+                type="submit"
+                className={`${btnPrimaryCls} shrink-0 px-4 py-2 text-xs`}
+              >
+                Join
+              </button>
+            </form>
+          )}
+        </div>
       </div>
 
-      <div className="mx-auto mt-10 flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-border px-4 pt-6 text-xs text-text-subtle sm:flex-row sm:px-6">
+      <div className="mx-auto mt-12 flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-border px-4 pt-6 text-xs text-text-subtle sm:flex-row sm:px-6">
         <p>© {new Date().getFullYear()} Aura Shop. All rights reserved.</p>
-        <p>Secure checkout · Fast dispatch</p>
+        <p>Free shipping over $100 · Cash on Delivery · 1-Year Aura Care</p>
       </div>
     </footer>
   );

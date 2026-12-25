@@ -212,8 +212,35 @@ export default function CartPage() {
           </div>
 
           <div className="lg:col-span-4">
-            <div className="rounded-xl border border-border bg-surface p-6 shadow-2xs space-y-5 sticky top-24">
+            <div className="rounded-2xl border border-border bg-surface-solid p-6 shadow-2xs space-y-5 sticky top-36">
               <h2 className="text-sm font-semibold text-text">Order Summary</h2>
+
+              {/* Free Shipping Progress Bar */}
+              <div className="rounded-xl border border-border bg-bg/60 p-3 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  {subtotal >= 100 ? (
+                    <span className="font-semibold text-accent-text">
+                      ✓ Free Express Shipping unlocked
+                    </span>
+                  ) : (
+                    <span className="text-text-muted">
+                      Add{" "}
+                      <strong className="font-mono text-text">
+                        ${(100 - subtotal).toFixed(2)}
+                      </strong>{" "}
+                      for <strong className="text-accent-text">FREE shipping</strong>
+                    </span>
+                  )}
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                  <div
+                    className="h-full rounded-full bg-accent transition-all duration-300"
+                    style={{
+                      width: `${Math.min(100, (subtotal / 100) * 100)}%`,
+                    }}
+                  />
+                </div>
+              </div>
 
               <div className="space-y-2.5 border-y border-border py-4 text-sm">
                 <div className="flex justify-between text-text-muted">
@@ -224,14 +251,18 @@ export default function CartPage() {
                 </div>
                 <div className="flex justify-between text-text-muted">
                   <span>Shipping</span>
-                  <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                    Free
-                  </span>
+                  {subtotal >= 100 ? (
+                    <span className="font-medium text-accent-text">Free</span>
+                  ) : (
+                    <span className="font-mono text-text tabular-nums">
+                      $10.00
+                    </span>
+                  )}
                 </div>
                 <div className="flex justify-between text-text font-semibold text-base pt-2.5 border-t border-border">
-                  <span>Total</span>
+                  <span>Estimated Total</span>
                   <span className="font-mono tabular-nums">
-                    ${subtotal.toFixed(2)}
+                    ${(subtotal + (subtotal >= 100 ? 0 : 10)).toFixed(2)}
                   </span>
                 </div>
               </div>

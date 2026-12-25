@@ -221,6 +221,34 @@ export function BagDrawer() {
 
         {items.length > 0 && (
           <div className="border-t border-border bg-surface p-5 space-y-3.5">
+            {/* Free Shipping Progress Bar */}
+            <div className="rounded-xl border border-border bg-bg/60 p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                {subtotal >= 100 ? (
+                  <span className="font-semibold text-accent-text">
+                    ✓ You unlocked FREE Express Shipping!
+                  </span>
+                ) : (
+                  <span className="text-text-muted">
+                    Add{" "}
+                    <strong className="font-mono text-text">
+                      ${(100 - subtotal).toFixed(2)}
+                    </strong>{" "}
+                    more for <strong className="text-accent-text">FREE shipping</strong>
+                  </span>
+                )}
+                <span className="font-mono text-[11px] text-text-subtle">
+                  {Math.min(100, Math.round((subtotal / 100) * 100))}%
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                <div
+                  className="h-full rounded-full bg-accent transition-all duration-300"
+                  style={{ width: `${Math.min(100, (subtotal / 100) * 100)}%` }}
+                />
+              </div>
+            </div>
+
             <div className="flex items-center justify-between text-sm">
               <span className="text-text-muted">Subtotal</span>
               <span className="font-mono text-base font-semibold text-text tabular-nums">
