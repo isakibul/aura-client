@@ -316,7 +316,7 @@ function HomePageContent() {
                     Ready to ship · COD Available
                   </div>
                 </div>
-                <span className="font-mono text-[11px] font-semibold text-emerald-300">
+                <span className="font-mono text-[11px] font-semibold text-sky-300">
                   {meta?.total ?? 12} items
                 </span>
               </div>
