@@ -6,13 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
-  HeartIcon,
-  PlusIcon,
   ShoppingBagIcon,
-  StarIcon,
   TagIcon,
 } from "@/components/icons";
 import { HomeCatalogSkeleton } from "@/components/page-skeletons";
+import { ProductCard } from "@/components/product-card";
 import {
   EmptyState,
   btnPrimaryCls,
@@ -709,146 +707,18 @@ function HomePageContent() {
               />
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {displayedProducts.map((product, idx) => {
-                  const price = Number(product.price);
-                  const compareAt = product.compareAtPrice
-                    ? Number(product.compareAtPrice)
-                    : null;
-                  const discountPct =
-                    compareAt && compareAt > price
-                      ? Math.round(((compareAt - price) / compareAt) * 100)
-                      : null;
-                  const saved = isWishlisted(product.id);
-                  const href = `/products/${product.slug || product.id}`;
-
-                  return (
-                    <article
-                      key={product.id}
-                      className="group flex flex-col animate-fade-up"
-                      style={{ animationDelay: `${Math.min(idx * 40, 320)}ms` }}
-                    >
-                      <Link
-                        href={href}
-                        className="relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border bg-surface-muted transition-all duration-500 group-hover:border-border-strong group-hover:shadow-xl"
-                      >
-                        {product.imageUrl ? (
-                          <>
-                            <Image
-                              src={product.imageUrl}
-                              alt={product.name}
-                              fill
-                              unoptimized
-                              className={`object-cover transition-all duration-700 ease-out group-hover:scale-105 ${
-                                product.images?.[1]
-                                  ? "group-hover:opacity-0"
-                                  : ""
-                              }`}
-                            />
-                            {product.images?.[1] && (
-                              <Image
-                                src={product.images[1]}
-                                alt={`${product.name} alternate angle`}
-                                fill
-                                unoptimized
-                                className="object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-100"
-                              />
-                            )}
-                          </>
-                        ) : (
-                          <div className="flex h-full items-center justify-center font-mono text-xs text-text-subtle">
-                            {product.sku}
-                          </div>
-                        )}
-
-                        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-                          {discountPct && (
-                            <span className="inline-flex items-center rounded-full bg-accent px-2.5 py-0.5 font-mono text-[10px] font-semibold text-accent-fg shadow-xs">
-                              −{discountPct}%
-                            </span>
-                          )}
-                          {product.stock !== undefined &&
-                            product.stock <= 0 && (
-                              <span className="inline-flex items-center rounded-full bg-black/70 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
-                                Sold out
-                              </span>
-                            )}
-                        </div>
-
-                        <button
-                          type="button"
-                          disabled={togglingWishlistId === product.id}
-                          onClick={(e) => void handleWishlist(e, product)}
-                          aria-label={
-                            saved ? "Remove from wishlist" : "Save to wishlist"
-                          }
-                          className={`absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-all cursor-pointer ${
-                            saved
-                              ? "border-accent bg-accent text-accent-fg"
-                              : "border-white/25 bg-black/45 text-white hover:bg-accent hover:text-accent-fg hover:border-accent"
-                          }`}
-                        >
-                          <HeartIcon className="h-3.5 w-3.5" filled={saved} />
-                        </button>
-
-                        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-                        <button
-                          type="button"
-                          disabled={
-                            addingId === product.id ||
-                            !product.inventoryId ||
-                            (product.stock !== undefined && product.stock <= 0)
-                          }
-                          onClick={(e) => void handleQuickAdd(e, product)}
-                          className="absolute bottom-3 left-3 right-3 flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-black/65 px-4 py-2 text-xs font-medium text-white backdrop-blur-md transition-all duration-300 hover:bg-accent hover:text-accent-fg hover:border-accent active:scale-[0.98] disabled:opacity-40 cursor-pointer sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
-                        >
-                          <PlusIcon className="h-3.5 w-3.5" />
-                          {addingId === product.id ? "Adding..." : "Quick add"}
-                        </button>
-                      </Link>
-
-                      <div className="mt-4 space-y-1 px-0.5">
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-text-subtle">
-                          <span className="truncate">
-                            {product.category?.name ||
-                              product.brand ||
-                              product.sku}
-                          </span>
-                          {(product.reviewCount ?? 0) > 0 && (
-                            <span className="inline-flex items-center gap-0.5 font-mono text-accent-text shrink-0">
-                              <StarIcon className="h-3 w-3" filled />
-                              {Number(product.averageRating ?? 0).toFixed(1)}
-                              <span className="text-text-subtle">
-                                ({product.reviewCount})
-                              </span>
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-baseline justify-between gap-3">
-                          <Link
-                            href={href}
-                            className="text-sm font-medium tracking-tight text-text group-hover:text-accent-text transition-colors truncate"
-                          >
-                            {product.name}
-                          </Link>
-                          <div className="flex items-baseline gap-1.5 shrink-0 font-mono tabular-nums">
-                            {compareAt && compareAt > price && (
-                              <span className="text-xs text-text-subtle line-through">
-                                ${compareAt.toFixed(0)}
-                              </span>
-                            )}
-                            <span className="text-sm font-medium text-text">
-                              ${price.toFixed(0)}
-                            </span>
-                          </div>
-                        </div>
-                        <p className="text-xs text-text-subtle line-clamp-1">
-                          {product.description || product.sku}
-                        </p>
-                      </div>
-                    </article>
-                  );
-                })}
+                {displayedProducts.map((product, idx) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    saved={isWishlisted(product.id)}
+                    adding={addingId === product.id}
+                    togglingWishlist={togglingWishlistId === product.id}
+                    onAddToBag={(e, p) => void handleQuickAdd(e, p)}
+                    onToggleWishlist={(e, p) => void handleWishlist(e, p)}
+                    animationDelayMs={Math.min(idx * 40, 280)}
+                  />
+                ))}
               </div>
             )}
 
