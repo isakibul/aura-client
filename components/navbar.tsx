@@ -138,7 +138,7 @@ export function Navbar() {
       </div>
 
       {/* Main Header Row */}
-      <div className="border-b border-border bg-surface-solid/95 backdrop-blur-xl">
+      <div className="relative z-20 border-b border-border bg-surface-solid/95 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
             <AuraLogo className="h-8 w-8 transition-transform duration-300 group-hover:scale-105" />
@@ -179,7 +179,7 @@ export function Navbar() {
 
             {/* Instant Search Results Dropdown */}
             {searchOpen && query.trim().length >= 2 && (
-              <div className="absolute left-0 right-0 mt-2 overflow-hidden rounded-2xl border border-border bg-surface-solid shadow-2xl">
+              <div className="absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-2xl border border-border bg-surface-solid shadow-2xl">
                 {searching ? (
                   <div className="px-4 py-4 text-xs text-text-muted">
                     Searching catalog...
@@ -295,7 +295,7 @@ export function Navbar() {
                 {menuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-60 origin-top-right rounded-xl border border-border bg-surface-solid p-1.5 shadow-xl"
+                    className="absolute right-0 z-50 mt-2 w-60 origin-top-right rounded-xl border border-border bg-surface-solid p-1.5 shadow-xl"
                   >
                     <div className="rounded-lg bg-surface-muted/70 px-3 py-2.5 mb-1">
                       <div className="truncate text-sm font-semibold text-text">
@@ -362,7 +362,7 @@ export function Navbar() {
       {/* Category Navigation Strip */}
       <nav
         aria-label="Shop categories"
-        className="h-10 border-b border-border bg-surface/90 backdrop-blur-md"
+        className="relative z-10 h-10 border-b border-border bg-surface/90 backdrop-blur-md"
       >
         <div className="mx-auto flex h-full max-w-7xl items-center gap-1 overflow-x-auto px-4 sm:px-6 text-xs font-medium">
           <Link
