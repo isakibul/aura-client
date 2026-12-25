@@ -69,6 +69,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 9.5rem;
+  scrollbar-gutter: stable;
 }
 
 body {
