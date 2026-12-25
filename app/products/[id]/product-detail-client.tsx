@@ -9,10 +9,13 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   HeartIcon,
+  ShoppingBagIcon,
   StarIcon,
   TrashIcon,
+  XIcon,
 } from "@/components/icons";
 import { ProductDetailsSkeleton } from "@/components/page-skeletons";
+import { ProductCard } from "@/components/product-card";
 import { Badge, btnPrimaryCls, btnSecondaryCls, inputCls } from "@/components/ui";
 import { useCart } from "@/context/cart-context";
 import { useToast } from "@/context/toast-context";
@@ -35,6 +38,11 @@ export function ProductDetailClient({ productId }: { productId: string }) {
   const [quantity, setQuantity] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [infoTab, setInfoTab] = useState<"overview" | "specs" | "shipping">(
+    "overview",
+  );
+  const [addingRelatedId, setAddingRelatedId] = useState<string | null>(null);
 
   // Review form
   const [rating, setRating] = useState(5);
@@ -195,8 +203,18 @@ export function ProductDetailClient({ productId }: { productId: string }) {
   const currentImage = gallery[safeIndex] ?? null;
   const related = product.relatedProducts || [];
 
+  const deliveryWindow = (() => {
+    const start = new Date();
+    start.setDate(start.getDate() + 2);
+    const end = new Date();
+    end.setDate(end.getDate() + 4);
+    const fmt = (d: Date) =>
+      d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return `${fmt(start)} – ${fmt(end)}`;
+  })();
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-16">
+    <div className="mx-auto max-w-6xl px-4 py-10 pb-24 lg:pb-12 sm:px-6 space-y-16">
       <div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted mb-6">
           <Link href="/" className="hover:text-text transition-colors">
@@ -205,9 +223,12 @@ export function ProductDetailClient({ productId }: { productId: string }) {
           {product.category && (
             <>
               <span className="text-border-strong">/</span>
-              <span className="text-accent-text font-medium">
+              <Link
+                href={`/?category=${encodeURIComponent(product.category.slug)}#catalog`}
+                className="text-accent-text font-medium hover:underline"
+              >
                 {product.category.name}
-              </span>
+              </Link>
             </>
           )}
           {product.brand && (
@@ -220,21 +241,34 @@ export function ProductDetailClient({ productId }: { productId: string }) {
 
         <div className="grid gap-12 lg:grid-cols-12 items-start animate-fade-up">
           <div className="lg:col-span-6 space-y-3">
-            <div className="glass-card overflow-hidden rounded-3xl p-2 shadow-lg">
+            <div className="rounded-3xl border border-border bg-surface-solid p-2 shadow-sm">
               <div className="group relative aspect-square w-full overflow-hidden rounded-2xl bg-surface-muted">
                 {currentImage ? (
-                  <Image
-                    key={currentImage}
-                    src={currentImage}
-                    alt={`${product.name} — view ${safeIndex + 1}`}
-                    fill
-                    unoptimized
-                    className="object-cover transition-opacity duration-300"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    aria-label="Zoom product image"
+                    className="relative block h-full w-full cursor-zoom-in"
+                  >
+                    <Image
+                      key={currentImage}
+                      src={currentImage}
+                      alt={`${product.name} — view ${safeIndex + 1}`}
+                      fill
+                      unoptimized
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+                    />
+                  </button>
                 ) : (
                   <div className="flex h-full items-center justify-center font-mono text-sm text-text-subtle">
                     {product.sku}
                   </div>
+                )}
+
+                {currentImage && (
+                  <span className="pointer-events-none absolute top-3 left-3 rounded-full border border-white/15 bg-black/50 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-md opacity-0 transition-opacity group-hover:opacity-100">
+                    Click to zoom
+                  </span>
                 )}
 
                 {gallery.length > 1 && (
@@ -396,19 +430,112 @@ export function ProductDetailClient({ productId }: { productId: string }) {
               </button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3 border-t border-border pt-6 text-xs">
-              <div className="glass-card rounded-xl p-3.5">
-                <div className="font-semibold text-text">Fast dispatch</div>
-                <div className="mt-0.5 text-text-muted">Ships within 24 hours</div>
+            {/* Delivery Estimator & Trust Card */}
+            <div className="rounded-2xl border border-border bg-surface-solid p-4 space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-text">
+                  Estimated Delivery
+                </span>
+                <span className="font-mono font-semibold text-accent-text">
+                  {deliveryWindow}
+                </span>
               </div>
-              <div className="glass-card rounded-xl p-3.5">
-                <div className="font-semibold text-text">Free shipping</div>
-                <div className="mt-0.5 text-text-muted">On orders over $100</div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-text-muted border-t border-border pt-2.5">
+                <span>✓ Free shipping over $100</span>
+                <span>✓ Cash on Delivery</span>
+                <span>✓ 30-day easy returns</span>
               </div>
-              <div className="glass-card rounded-xl p-3.5">
-                <div className="font-semibold text-text">Easy returns</div>
-                <div className="mt-0.5 text-text-muted">30-day return policy</div>
+            </div>
+
+            {/* Structured Product Info Tabs */}
+            <div className="border-t border-border pt-5 space-y-4">
+              <div className="flex items-center gap-1 border-b border-border">
+                {(
+                  [
+                    { id: "overview", label: "Overview" },
+                    { id: "specs", label: "Specifications" },
+                    { id: "shipping", label: "Shipping & Returns" },
+                  ] as const
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setInfoTab(t.id)}
+                    className={`px-3.5 py-2 text-xs font-semibold border-b-2 -mb-px transition-colors cursor-pointer ${
+                      infoTab === t.id
+                        ? "border-accent text-accent-text"
+                        : "border-transparent text-text-muted hover:text-text"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </div>
+
+              {infoTab === "overview" && (
+                <p className="text-sm text-text-muted leading-relaxed">
+                  {product.description ||
+                    "Precision-crafted essential ready to ship."}
+                </p>
+              )}
+
+              {infoTab === "specs" && (
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+                  <div className="border-b border-border pb-2">
+                    <dt className="text-text-subtle">SKU</dt>
+                    <dd className="font-mono font-medium text-text mt-0.5">
+                      {product.sku}
+                    </dd>
+                  </div>
+                  <div className="border-b border-border pb-2">
+                    <dt className="text-text-subtle">Brand</dt>
+                    <dd className="font-medium text-text mt-0.5">
+                      {product.brand || "Aura Studio"}
+                    </dd>
+                  </div>
+                  <div className="border-b border-border pb-2">
+                    <dt className="text-text-subtle">Category</dt>
+                    <dd className="font-medium text-text mt-0.5">
+                      {product.category?.name || "Workspace Hardware"}
+                    </dd>
+                  </div>
+                  <div className="border-b border-border pb-2">
+                    <dt className="text-text-subtle">Availability</dt>
+                    <dd className="font-medium text-text mt-0.5">
+                      {stock > 0 ? `${stock} units in stock` : "Out of stock"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-text-subtle">Payment</dt>
+                    <dd className="font-medium text-text mt-0.5">
+                      Cash on Delivery (COD)
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-text-subtle">Warranty</dt>
+                    <dd className="font-medium text-text mt-0.5">
+                      1-Year Aura Care
+                    </dd>
+                  </div>
+                </dl>
+              )}
+
+              {infoTab === "shipping" && (
+                <ul className="space-y-2 text-xs text-text-muted list-disc pl-4">
+                  <li>
+                    Orders over <strong className="text-text">$100</strong> ship
+                    free via Express Courier (flat $10 under $100).
+                  </li>
+                  <li>
+                    Dispatched within 24 hours with tracking notifications sent
+                    to your email.
+                  </li>
+                  <li>
+                    Hassle-free 30-day return &amp; exchange policy on unused
+                    items in original packaging.
+                  </li>
+                </ul>
+              )}
             </div>
           </div>
         </div>
@@ -606,39 +733,127 @@ export function ProductDetailClient({ productId }: { productId: string }) {
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((item) => (
-              <Link
+              <ProductCard
                 key={item.id}
-                href={`/products/${item.slug || item.id}`}
-                className="group space-y-3"
-              >
-                <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border bg-surface-muted transition-all duration-500 group-hover:border-border-strong group-hover:shadow-lg">
-                  {item.imageUrl ? (
-                    <Image
-                      src={item.imageUrl}
-                      alt={item.name}
-                      fill
-                      unoptimized
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center font-mono text-xs text-text-subtle">
-                      {item.sku}
-                    </div>
-                  )}
-                </div>
-                <div className="flex items-baseline justify-between gap-2 px-0.5">
-                  <span className="text-sm font-medium text-text group-hover:text-accent-text truncate transition-colors">
-                    {item.name}
-                  </span>
-                  <span className="font-mono text-sm font-medium text-text tabular-nums shrink-0">
-                    ${Number(item.price).toFixed(0)}
-                  </span>
-                </div>
-              </Link>
+                product={item}
+                saved={isWishlisted(item.id)}
+                adding={addingRelatedId === item.id}
+                onAddToBag={async (e, p) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (!p.inventoryId) return;
+                  setAddingRelatedId(p.id);
+                  try {
+                    await addToCart(p.id, p.inventoryId, 1);
+                    showToast(`${p.name} added to your bag`, "success");
+                  } catch (err) {
+                    showToast(
+                      err instanceof ApiError ? err.message : "Failed to add",
+                      "error",
+                    );
+                  } finally {
+                    setAddingRelatedId(null);
+                  }
+                }}
+                onToggleWishlist={async (e, p) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (!user) {
+                    showToast("Sign in to save items to your wishlist", "info");
+                    return;
+                  }
+                  await toggleWishlist(p.id);
+                }}
+              />
             ))}
           </div>
         </section>
       )}
+
+      {/* Fullscreen Image Lightbox */}
+      {lightboxOpen && currentImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Product image zoom"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button
+            type="button"
+            aria-label="Close zoom"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white hover:bg-accent hover:text-accent-fg hover:border-accent cursor-pointer"
+          >
+            <XIcon className="h-5 w-5" />
+          </button>
+
+          {gallery.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous image"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveImage(
+                    (i) => (i - 1 + gallery.length) % gallery.length,
+                  );
+                }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white hover:bg-accent hover:text-accent-fg hover:border-accent cursor-pointer"
+              >
+                <ChevronLeftIcon className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next image"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveImage((i) => (i + 1) % gallery.length);
+                }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white hover:bg-accent hover:text-accent-fg hover:border-accent cursor-pointer"
+              >
+                <ChevronRightIcon className="h-5 w-5" />
+              </button>
+            </>
+          )}
+
+          <div
+            className="relative h-[80vh] w-full max-w-3xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Image
+              src={currentImage}
+              alt={`${product.name} — enlarged view ${safeIndex + 1}`}
+              fill
+              unoptimized
+              className="object-contain"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Sticky Bottom Buy Bar */}
+      <div className="fixed bottom-0 inset-x-0 z-30 border-t border-border bg-surface-solid/95 px-4 py-3 backdrop-blur-lg lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="truncate text-xs font-semibold text-text">
+              {product.name}
+            </div>
+            <div className="font-mono text-sm font-bold text-accent-text tabular-nums">
+              ${price.toFixed(2)}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleAdd(false)}
+            disabled={submitting || stock <= 0 || !product.inventoryId}
+            className={`${btnPrimaryCls} shrink-0 px-5 py-2.5 text-xs`}
+          >
+            <ShoppingBagIcon className="h-3.5 w-3.5" />
+            {submitting ? "Adding..." : stock <= 0 ? "Sold out" : "Add to bag"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
