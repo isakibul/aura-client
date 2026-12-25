@@ -6,17 +6,16 @@ import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { HeartIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { EmptyState, btnPrimaryCls, btnSecondaryCls } from "@/components/ui";
-import { useCart } from "@/context/cart-context";
-import { useToast } from "@/context/toast-context";
-import { useWishlist } from "@/context/wishlist-context";
 import { ApiError } from "@/lib/api";
+import { showToast } from "@/lib/toast";
+import { useCartStore } from "@/store/cart-store";
+import { useWishlistStore } from "@/store/wishlist-store";
 
 export default function WishlistPage() {
   const { data: session, status } = useSession();
   const user = !session?.error ? (session?.user ?? null) : null;
-  const { items, loading, toggleWishlist } = useWishlist();
-  const { addToCart, isInCart } = useCart();
-  const { showToast } = useToast();
+  const { items, loading, toggleWishlist } = useWishlistStore();
+  const { addToCart, isInCart } = useCartStore();
   const [busyId, setBusyId] = useState<string | null>(null);
 
   if (status !== "loading" && !user) {

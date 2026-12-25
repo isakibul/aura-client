@@ -7,8 +7,8 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { PrinterIcon } from "@/components/icons";
 import { OrderDetailsSkeleton } from "@/components/page-skeletons";
 import { btnPrimaryCls, btnSecondaryCls } from "@/components/ui";
-import { useCart } from "@/context/cart-context";
-import { useToast } from "@/context/toast-context";
+import { showToast } from "@/lib/toast";
+import { useCartStore } from "@/store/cart-store";
 import { ApiError, apiRequest } from "@/lib/api";
 import { Order, OrderStatus, Product } from "@/lib/types";
 
@@ -16,8 +16,7 @@ const STEPS: OrderStatus[] = ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED"];
 
 export default function OrderDetailsPage() {
   const params = useParams<{ id: string }>();
-  const { addToCart, openDrawer } = useCart();
-  const { showToast } = useToast();
+  const { addToCart, openDrawer } = useCartStore();
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);

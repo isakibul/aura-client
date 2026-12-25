@@ -17,19 +17,18 @@ import {
 import { ProductDetailsSkeleton } from "@/components/page-skeletons";
 import { ProductCard } from "@/components/product-card";
 import { Badge, btnPrimaryCls, btnSecondaryCls, inputCls } from "@/components/ui";
-import { useCart } from "@/context/cart-context";
-import { useToast } from "@/context/toast-context";
-import { useWishlist } from "@/context/wishlist-context";
 import { ApiError, apiRequest } from "@/lib/api";
+import { showToast } from "@/lib/toast";
+import { useCartStore } from "@/store/cart-store";
+import { useWishlistStore } from "@/store/wishlist-store";
 import { Product, Review, ReviewSummary } from "@/lib/types";
 
 export function ProductDetailClient({ productId }: { productId: string }) {
   const router = useRouter();
   const { data: session } = useSession();
   const user = !session?.error ? (session?.user ?? null) : null;
-  const { addToCart, isInCart } = useCart();
-  const { isWishlisted, toggleWishlist } = useWishlist();
-  const { showToast } = useToast();
+  const { addToCart, isInCart } = useCartStore();
+  const { isWishlisted, toggleWishlist } = useWishlistStore();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -84,7 +83,7 @@ export function ProductDetailClient({ productId }: { productId: string }) {
     if (!productId) return;
     const timer = setTimeout(() => void load(), 0);
     return () => clearTimeout(timer);
-  }, [productId, showToast, loadReviews]);
+  }, [productId, loadReviews]);
 
   useEffect(() => {
     if (!product || !user) {

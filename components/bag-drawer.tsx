@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ShoppingBagIcon, TrashIcon, XIcon } from "@/components/icons";
 import { btnPrimaryCls, btnSecondaryCls } from "@/components/ui";
-import { useCart } from "@/context/cart-context";
-import { useToast } from "@/context/toast-context";
+import { showToast } from "@/lib/toast";
+import { useCartStore } from "@/store/cart-store";
 import { ApiError, apiRequest } from "@/lib/api";
 import { Product } from "@/lib/types";
 
@@ -19,8 +19,7 @@ export function BagDrawer() {
     updateQuantity,
     removeItem,
     clearCart,
-  } = useCart();
-  const { showToast } = useToast();
+  } = useCartStore();
 
   const [productMap, setProductMap] = useState<Record<string, Product>>({});
   const [busyId, setBusyId] = useState<string | null>(null);

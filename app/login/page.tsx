@@ -6,11 +6,10 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { AuraLogo } from "@/components/icons";
 import { btnPrimaryCls, inputCls } from "@/components/ui";
-import { useToast } from "@/context/toast-context";
+import { showToast } from "@/lib/toast";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { showToast } = useToast();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

@@ -5,12 +5,11 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { AuraLogo } from "@/components/icons";
 import { btnPrimaryCls, inputCls } from "@/components/ui";
-import { useToast } from "@/context/toast-context";
+import { showToast } from "@/lib/toast";
 import { ApiError, apiRequest } from "@/lib/api";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { showToast } = useToast();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

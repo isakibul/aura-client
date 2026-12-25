@@ -18,10 +18,10 @@ import {
   inputCls,
   selectCls,
 } from "@/components/ui";
-import { useCart } from "@/context/cart-context";
-import { useToast } from "@/context/toast-context";
-import { useWishlist } from "@/context/wishlist-context";
 import { ApiError, apiRequest } from "@/lib/api";
+import { showToast } from "@/lib/toast";
+import { useCartStore } from "@/store/cart-store";
+import { useWishlistStore } from "@/store/wishlist-store";
 import { Category, PaginationMeta, Product } from "@/lib/types";
 
 type SortMode = "newest" | "price_asc" | "price_desc" | "rating";
@@ -37,9 +37,8 @@ function HomePageContent() {
   const searchParams = useSearchParams();
   const { data: session } = useSession();
   const user = !session?.error ? (session?.user ?? null) : null;
-  const { addToCart, isInCart } = useCart();
-  const { isWishlisted, toggleWishlist } = useWishlist();
-  const { showToast } = useToast();
+  const { addToCart, isInCart } = useCartStore();
+  const { isWishlisted, toggleWishlist } = useWishlistStore();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryPreviews, setCategoryPreviews] = useState<
@@ -149,7 +148,6 @@ function HomePageContent() {
     maxPrice,
     inStockOnly,
     sort,
-    showToast,
   ]);
 
   useEffect(() => {

@@ -13,7 +13,7 @@ import {
   selectCls,
   statusTone,
 } from "@/components/ui";
-import { useToast } from "@/context/toast-context";
+import { showToast } from "@/lib/toast";
 import { ApiError, apiRequest } from "@/lib/api";
 import { Order, OrderStatus, PaginationMeta } from "@/lib/types";
 
@@ -30,7 +30,6 @@ export default function OrdersPage() {
   const { data: session, status: sessionStatus } = useSession();
   const authLoading = sessionStatus === "loading";
   const user = !session?.error ? (session?.user ?? null) : null;
-  const { showToast } = useToast();
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);

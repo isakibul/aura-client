@@ -4,12 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { btnPrimaryCls, inputCls } from "@/components/ui";
-import { useToast } from "@/context/toast-context";
+import { showToast } from "@/lib/toast";
 import { ApiError, apiRequest } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
-  const { showToast } = useToast();
 
   const [step, setStep] = useState<"request" | "reset">("request");
   const [email, setEmail] = useState("");

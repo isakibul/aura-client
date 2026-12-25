@@ -1,10 +1,10 @@
 "use client";
 
-import { useTheme } from "@/context/theme-context";
+import { useThemeStore } from "@/store/theme-store";
 import { MoonIcon, SunIcon } from "./icons";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
-  const { toggleTheme } = useTheme();
+  const toggleTheme = useThemeStore((s) => s.toggleTheme);
 
   return (
     <button

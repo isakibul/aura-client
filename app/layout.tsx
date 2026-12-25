@@ -5,10 +5,7 @@ import { AppSessionProvider } from "@/components/app-session-provider";
 import { BagDrawer } from "@/components/bag-drawer";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
-import { CartProvider } from "@/context/cart-context";
-import { ThemeProvider } from "@/context/theme-context";
-import { ToastProvider } from "@/context/toast-context";
-import { WishlistProvider } from "@/context/wishlist-context";
+import { StoreHydrator } from "@/components/store-hydrator";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -64,20 +61,13 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-screen flex flex-col bg-bg text-text">
-        <ThemeProvider>
-          <ToastProvider>
-            <AppSessionProvider session={session}>
-              <CartProvider>
-                <WishlistProvider>
-                  <Navbar />
-                  <BagDrawer />
-                  <main className="flex-1 pt-[136px]">{children}</main>
-                  <Footer />
-                </WishlistProvider>
-              </CartProvider>
-            </AppSessionProvider>
-          </ToastProvider>
-        </ThemeProvider>
+        <AppSessionProvider session={session}>
+          <StoreHydrator />
+          <Navbar />
+          <BagDrawer />
+          <main className="flex-1 pt-[136px]">{children}</main>
+          <Footer />
+        </AppSessionProvider>
       </body>
     </html>
   );

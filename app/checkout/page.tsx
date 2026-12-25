@@ -7,8 +7,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { MapPinIcon, TagIcon } from "@/components/icons";
 import { CheckoutPageSkeleton } from "@/components/page-skeletons";
 import { Badge, btnPrimaryCls, btnSecondaryCls, inputCls } from "@/components/ui";
-import { useCart } from "@/context/cart-context";
-import { useToast } from "@/context/toast-context";
+import { showToast } from "@/lib/toast";
+import { useCartStore } from "@/store/cart-store";
 import { ApiError, apiRequest, tokenStorage } from "@/lib/api";
 import {
   CouponValidation,
@@ -26,8 +26,7 @@ export default function CheckoutPage() {
   const { data: session, status: sessionStatus } = useSession();
   const authLoading = sessionStatus === "loading";
   const user = !session?.error ? (session?.user ?? null) : null;
-  const { items, loading: cartLoading, resetLocalSession } = useCart();
-  const { showToast } = useToast();
+  const { items, loading: cartLoading, resetLocalSession } = useCartStore();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [savedAddresses, setSavedAddresses] = useState<ShippingAddress[]>([]);

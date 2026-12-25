@@ -17,8 +17,8 @@ import {
   XIcon,
 } from "@/components/icons";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { useCart } from "@/context/cart-context";
-import { useWishlist } from "@/context/wishlist-context";
+import { useCartStore } from "@/store/cart-store";
+import { useWishlistStore } from "@/store/wishlist-store";
 import { apiRequest } from "@/lib/api";
 import type { Category, Product } from "@/lib/types";
 
@@ -34,8 +34,9 @@ export function Navbar() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const user = !session?.error ? (session?.user ?? null) : null;
-  const { itemCount, openDrawer } = useCart();
-  const { items: wishlistItems } = useWishlist();
+  const itemCount = useCartStore((s) => s.itemCount);
+  const openDrawer = useCartStore((s) => s.openDrawer);
+  const wishlistItems = useWishlistStore((s) => s.items);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);

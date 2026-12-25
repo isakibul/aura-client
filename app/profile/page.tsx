@@ -6,7 +6,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { MapPinIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { ProfileCardsSkeleton } from "@/components/page-skeletons";
 import { Badge, btnPrimaryCls, btnSecondaryCls, inputCls } from "@/components/ui";
-import { useToast } from "@/context/toast-context";
+import { showToast } from "@/lib/toast";
 import { ApiError, apiRequest } from "@/lib/api";
 import { ShippingAddress, UserProfile } from "@/lib/types";
 
@@ -14,7 +14,6 @@ export default function ProfilePage() {
   const { data: session, status: sessionStatus } = useSession();
   const authLoading = sessionStatus === "loading";
   const user = !session?.error ? (session?.user ?? null) : null;
-  const { showToast } = useToast();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [addresses, setAddresses] = useState<ShippingAddress[]>([]);

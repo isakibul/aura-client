@@ -7,8 +7,8 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ShoppingBagIcon, TrashIcon } from "@/components/icons";
 import { CartPageSkeleton, Skeleton } from "@/components/page-skeletons";
 import { EmptyState, btnPrimaryCls, btnSecondaryCls } from "@/components/ui";
-import { useCart } from "@/context/cart-context";
-import { useToast } from "@/context/toast-context";
+import { showToast } from "@/lib/toast";
+import { useCartStore } from "@/store/cart-store";
 import { ApiError, apiRequest } from "@/lib/api";
 import { Product } from "@/lib/types";
 
@@ -19,8 +19,7 @@ export default function CartPage() {
     updateQuantity,
     removeItem,
     clearCart,
-  } = useCart();
-  const { showToast } = useToast();
+  } = useCartStore();
 
   const [productMap, setProductMap] = useState<Record<string, Product>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
