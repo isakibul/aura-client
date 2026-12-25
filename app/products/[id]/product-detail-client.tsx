@@ -45,6 +45,7 @@ export function ProductDetailClient({ productId }: { productId: string }) {
   const [addingRelatedId, setAddingRelatedId] = useState<string | null>(null);
 
   // Review form
+  const [canReview, setCanReview] = useState(false);
   const [rating, setRating] = useState(5);
   const [reviewTitle, setReviewTitle] = useState("");
   const [reviewComment, setReviewComment] = useState("");
@@ -84,6 +85,26 @@ export function ProductDetailClient({ productId }: { productId: string }) {
     const timer = setTimeout(() => void load(), 0);
     return () => clearTimeout(timer);
   }, [productId, showToast, loadReviews]);
+
+  useEffect(() => {
+    if (!product || !user) {
+      setCanReview(false);
+      return;
+    }
+    let active = true;
+    void apiRequest<{ canReview: boolean }>(`/products/${product.id}/can-review`, {
+      auth: true,
+    })
+      .then((res) => {
+        if (active) setCanReview(Boolean(res.canReview));
+      })
+      .catch(() => {
+        if (active) setCanReview(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [product, user]);
 
   const handleAdd = async (goToCart = false) => {
     if (!product?.inventoryId) {
@@ -608,52 +629,67 @@ export function ProductDetailClient({ productId }: { productId: string }) {
 
           <div className="glass-card rounded-2xl p-5 w-full lg:max-w-lg">
             {user ? (
-              <form onSubmit={(e) => void handleReviewSubmit(e)} className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-text">
-                    Write a review
-                  </h3>
-                  <div className="flex items-center gap-1">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        key={star}
-                        type="button"
-                        onClick={() => setRating(star)}
-                        aria-label={`Rate ${star} stars`}
-                        className="p-0.5 text-accent-text cursor-pointer"
-                      >
-                        <StarIcon className="h-5 w-5" filled={star <= rating} />
-                      </button>
-                    ))}
+              canReview ? (
+                <form
+                  onSubmit={(e) => void handleReviewSubmit(e)}
+                  className="space-y-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-semibold text-text">
+                      Write a review
+                    </h3>
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setRating(star)}
+                          aria-label={`Rate ${star} stars`}
+                          className="p-0.5 text-accent-text cursor-pointer"
+                        >
+                          <StarIcon className="h-5 w-5" filled={star <= rating} />
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                <input
-                  type="text"
-                  value={reviewTitle}
-                  onChange={(e) => setReviewTitle(e.target.value)}
-                  placeholder="Headline (optional)"
-                  maxLength={120}
-                  className={inputCls}
-                />
-                <textarea
-                  rows={3}
-                  value={reviewComment}
-                  onChange={(e) => setReviewComment(e.target.value)}
-                  placeholder="Share build quality, feel, and everyday experience..."
-                  maxLength={2000}
-                  className={inputCls}
-                />
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    disabled={savingReview}
-                    className={btnPrimaryCls}
-                  >
-                    {savingReview ? "Submitting..." : "Submit review"}
-                  </button>
+                  <input
+                    type="text"
+                    value={reviewTitle}
+                    onChange={(e) => setReviewTitle(e.target.value)}
+                    placeholder="Headline (optional)"
+                    maxLength={120}
+                    className={inputCls}
+                  />
+                  <textarea
+                    rows={3}
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    placeholder="Share build quality, feel, and everyday experience..."
+                    maxLength={2000}
+                    className={inputCls}
+                  />
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={savingReview}
+                      className={btnPrimaryCls}
+                    >
+                      {savingReview ? "Submitting..." : "Submit review"}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="space-y-1.5">
+                  <h3 className="text-sm font-semibold text-text">
+                    Verified Buyers Only
+                  </h3>
+                  <p className="text-xs text-text-muted leading-relaxed">
+                    Purchase this product to unlock rating and review
+                    submission.
+                  </p>
                 </div>
-              </form>
+              )
             ) : (
               <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-text-muted">
