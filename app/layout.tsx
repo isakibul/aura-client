@@ -71,7 +71,7 @@ export default async function RootLayout({
                 <WishlistProvider>
                   <Navbar />
                   <BagDrawer />
-                  <main className="flex-1 pt-16">{children}</main>
+                  <main className="flex-1 pt-[136px]">{children}</main>
                   <Footer />
                 </WishlistProvider>
               </CartProvider>
