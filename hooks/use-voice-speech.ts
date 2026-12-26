@@ -173,7 +173,13 @@ export function useVoiceSpeech({
         ?.getAudioTracks()
         .some((t) => t.readyState === "live");
       if (!stream || !hasLiveTrack) {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        });
         mediaStreamRef.current = stream;
       }
       audioChunksRef.current = [];
@@ -299,14 +305,16 @@ export function useVoiceSpeech({
           const data = new Float32Array(analyser.fftSize);
           const startedAt = Date.now();
           let silenceStart: number | null = null;
-
-          const SPEECH_THRESHOLD = 0.016;
-          const SILENCE_THRESHOLD = 0.01;
-          const MIN_SPEECH_FRAMES = 3;
-          const SILENCE_DURATION_MS = 1400;
-          const NO_SPEECH_TIMEOUT_MS = 8000;
-          const MAX_RECORDING_MS = 15000;
+          let baselineSum = 0;
+          let baselineCount = 0;
+          let ambientFloor = 0.008;
           let loudFrames = 0;
+
+          const CALIBRATION_MS = 350;
+          const MIN_SPEECH_FRAMES = 3;
+          const SILENCE_DURATION_MS = 1300;
+          const NO_SPEECH_TIMEOUT_MS = 8000;
+          const MAX_RECORDING_MS = 20000;
 
           vadIntervalRef.current = setInterval(() => {
             if (!mediaRecorderRef.current || mediaRecorderRef.current.state !== "recording") {
@@ -327,7 +335,30 @@ export function useVoiceSpeech({
             setMicLevel(Math.min(1, rms * 18));
             const now = Date.now();
 
-            if (rms >= SPEECH_THRESHOLD) {
+            // Only auto-stop on silence in Live (hands-free) mode; in normal mode user taps mic to send
+            if (!continuousRef.current) {
+              if (now - startedAt >= MAX_RECORDING_MS) {
+                stopVad();
+                try {
+                  mediaRecorderRef.current.stop();
+                } catch {
+                  // ignore
+                }
+              }
+              return;
+            }
+
+            if (now - startedAt <= CALIBRATION_MS) {
+              baselineSum += rms;
+              baselineCount += 1;
+              ambientFloor = baselineSum / baselineCount;
+              return;
+            }
+
+            const speechThreshold = Math.max(0.018, ambientFloor * 2.2);
+            const silenceThreshold = Math.max(0.012, ambientFloor * 1.45);
+
+            if (rms >= speechThreshold) {
               loudFrames += 1;
               if (loudFrames >= MIN_SPEECH_FRAMES) {
                 speechDetected = true;
@@ -335,7 +366,7 @@ export function useVoiceSpeech({
               silenceStart = null;
             } else {
               loudFrames = 0;
-              if (speechDetected && rms < SILENCE_THRESHOLD) {
+              if (speechDetected && rms < silenceThreshold) {
                 if (silenceStart === null) {
                   silenceStart = now;
                 } else if (now - silenceStart >= SILENCE_DURATION_MS) {

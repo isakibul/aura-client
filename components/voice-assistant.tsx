@@ -302,7 +302,9 @@ export function VoiceAssistant() {
                     <span className="truncate">
                       {interimTranscript ||
                         (recorderMode
-                          ? "Listening... pause or tap mic to send"
+                          ? handsFree
+                            ? "Live listening... pause or tap mic"
+                            : "Listening... tap red mic to send"
                           : "Listening... speak your command.")}
                     </span>
                   </div>
