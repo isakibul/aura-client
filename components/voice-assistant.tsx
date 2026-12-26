@@ -31,7 +31,6 @@ export function VoiceAssistant() {
     language,
     muted,
     handsFree,
-    mode,
     messages,
     pendingCheckout,
     openDrawer,
@@ -301,11 +300,6 @@ export function VoiceAssistant() {
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
-                {mode && (
-                  <Badge tone={mode === "ai" ? "accent" : "neutral"}>
-                    {mode === "ai" ? "Gemini" : "Smart"}
-                  </Badge>
-                )}
                 {speaking && (
                   <button
                     type="button"
