@@ -23,7 +23,7 @@ export function Footer() {
         {/* Brand & Trust */}
         <div className="lg:col-span-4 space-y-4">
           <Link href="/" className="inline-flex items-center">
-            <VelocityLogo className="h-7" />
+            <VelocityLogo className="h-9" />
           </Link>
           <p className="text-xs text-text-muted leading-relaxed max-w-xs">
             Curated workspace hardware, studio audio, and everyday desk

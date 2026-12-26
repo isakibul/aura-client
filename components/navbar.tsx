@@ -142,7 +142,7 @@ export function Navbar() {
       <div className="relative z-20 border-b border-border bg-surface-solid/95 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="flex items-center group shrink-0">
-            <VelocityLogo className="h-7 sm:h-8 transition-transform duration-300 group-hover:scale-[1.03]" />
+            <VelocityLogo className="h-9 sm:h-10 transition-transform duration-300 group-hover:scale-[1.03]" />
           </Link>
 
           {/* Centered Live Search Bar */}

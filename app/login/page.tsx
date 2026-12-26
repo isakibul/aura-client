@@ -62,7 +62,7 @@ export default function LoginPage() {
   return (
     <div className="mx-auto max-w-sm px-4 py-16 sm:px-6 space-y-6">
       <div className="flex flex-col items-center text-center">
-        <VelocityLogo className="h-9 mb-3" />
+        <VelocityLogo className="h-11 mb-3" />
         <h1 className="text-xl font-semibold tracking-tight text-text">
           Sign in to Velocity
         </h1>
