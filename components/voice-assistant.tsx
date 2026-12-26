@@ -238,7 +238,7 @@ export function VoiceAssistant() {
                   <div className="text-xs font-medium text-accent-text">
                     {interimTranscript ||
                       (recorderMode
-                        ? "Recording... tap the red mic button to send."
+                        ? "Listening... pause when done (auto-sends)"
                         : "Listening... speak your command.")}
                   </div>
                 ) : transcribing ? (
@@ -376,7 +376,7 @@ export function VoiceAssistant() {
             placeholder={
               listening
                 ? recorderMode
-                  ? "Recording... tap red mic to send"
+                  ? "Listening... pause to auto-send"
                   : "Listening..."
                 : transcribing
                   ? "Transcribing..."

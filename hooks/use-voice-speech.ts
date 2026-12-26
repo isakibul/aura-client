@@ -80,6 +80,8 @@ export function useVoiceSpeech({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const vadIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -95,10 +97,22 @@ export function useVoiceSpeech({
     onSpeakEndRef.current = onSpeakEnd;
   }, [onSpeakEnd]);
 
+  const stopVad = useCallback(() => {
+    if (vadIntervalRef.current) {
+      clearInterval(vadIntervalRef.current);
+      vadIntervalRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      void audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
+  }, []);
+
   const stopMediaTracks = useCallback(() => {
+    stopVad();
     mediaStreamRef.current?.getTracks().forEach((t) => t.stop());
     mediaStreamRef.current = null;
-  }, []);
+  }, [stopVad]);
 
   const stopSpeaking = useCallback(() => {
     if (ttsWatchdogRef.current) {
@@ -160,12 +174,17 @@ export function useVoiceSpeech({
         }
       };
 
+      let speechDetected = false;
+      let stoppedBySilenceTimeout = false;
+
       recorder.onstop = async () => {
         setListening(false);
         stopMediaTracks();
         const chunks = audioChunksRef.current;
         audioChunksRef.current = [];
-        if (chunks.length === 0) return;
+        if (chunks.length === 0 || (stoppedBySilenceTimeout && !speechDetected)) {
+          return;
+        }
 
         const actualMime = recorder.mimeType || mimeType || "audio/webm";
         const blob = new Blob(chunks, { type: actualMime });
@@ -201,6 +220,81 @@ export function useVoiceSpeech({
       mediaRecorderRef.current = recorder;
       recorder.start();
       setListening(true);
+
+      // Web Audio API Voice Activity Detection (auto-stop after ~1.3s of silence)
+      try {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext })
+            .webkitAudioContext;
+        if (AudioCtx) {
+          const audioCtx = new AudioCtx();
+          audioCtxRef.current = audioCtx;
+          const source = audioCtx.createMediaStreamSource(stream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          source.connect(analyser);
+
+          const data = new Float32Array(analyser.fftSize);
+          const startedAt = Date.now();
+          let silenceStart: number | null = null;
+
+          const SPEECH_THRESHOLD = 0.018;
+          const SILENCE_THRESHOLD = 0.013;
+          const SILENCE_DURATION_MS = 1300;
+          const NO_SPEECH_TIMEOUT_MS = 7000;
+          const MAX_RECORDING_MS = 15000;
+
+          vadIntervalRef.current = setInterval(() => {
+            if (!mediaRecorderRef.current || mediaRecorderRef.current.state !== "recording") {
+              stopVad();
+              return;
+            }
+
+            analyser.getFloatTimeDomainData(data);
+            let sumSq = 0;
+            for (let i = 0; i < data.length; i += 1) {
+              sumSq += data[i] * data[i];
+            }
+            const rms = Math.sqrt(sumSq / data.length);
+            const now = Date.now();
+
+            if (rms >= SPEECH_THRESHOLD) {
+              speechDetected = true;
+              silenceStart = null;
+            } else if (speechDetected && rms < SILENCE_THRESHOLD) {
+              if (silenceStart === null) {
+                silenceStart = now;
+              } else if (now - silenceStart >= SILENCE_DURATION_MS) {
+                stopVad();
+                try {
+                  mediaRecorderRef.current.stop();
+                } catch {
+                  // ignore
+                }
+                return;
+              }
+            }
+
+            if (
+              (!speechDetected && now - startedAt >= NO_SPEECH_TIMEOUT_MS) ||
+              now - startedAt >= MAX_RECORDING_MS
+            ) {
+              if (!speechDetected) {
+                stoppedBySilenceTimeout = true;
+              }
+              stopVad();
+              try {
+                mediaRecorderRef.current.stop();
+              } catch {
+                // ignore
+              }
+            }
+          }, 80);
+        }
+      } catch {
+        // If Web Audio API is unavailable, manual stop still works
+      }
     } catch {
       stopMediaTracks();
       setListening(false);
