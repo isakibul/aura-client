@@ -226,15 +226,56 @@ export function ProductDetailsSkeleton() {
 
 export function CartPageSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-6">
-      <Skeleton className="h-8 w-44" />
-      <div className="grid gap-8 lg:grid-cols-12">
+    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-44" />
+          <Skeleton className="h-4 w-64" />
+        </div>
+        <Skeleton className="h-8 w-24 rounded-lg" />
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-12 items-start">
         <div className="space-y-3 lg:col-span-8">
           {[1, 2, 3].map((n) => (
-            <Skeleton key={n} className="h-24 w-full rounded-xl" />
+            <div
+              key={n}
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border bg-surface-solid p-4 shadow-2xs"
+            >
+              <div className="flex items-center gap-4 min-w-0">
+                <Skeleton className="h-16 w-16 shrink-0 rounded-lg" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-44" />
+                  <Skeleton className="h-3 w-32" />
+                </div>
+              </div>
+              <div className="flex items-center justify-between sm:justify-end gap-4">
+                <Skeleton className="h-8 w-24 rounded-lg" />
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-7 w-7 rounded-lg" />
+              </div>
+            </div>
           ))}
         </div>
-        <Skeleton className="lg:col-span-4 h-64 rounded-xl" />
+
+        <div className="lg:col-span-4 rounded-2xl border border-border bg-surface-solid p-5 space-y-4 shadow-2xs">
+          <Skeleton className="h-4 w-32" />
+          <div className="space-y-2.5 border-y border-border py-4">
+            <div className="flex justify-between">
+              <Skeleton className="h-3.5 w-20" />
+              <Skeleton className="h-3.5 w-16" />
+            </div>
+            <div className="flex justify-between">
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-3.5 w-14" />
+            </div>
+            <div className="flex justify-between pt-2">
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="h-5 w-20" />
+            </div>
+          </div>
+          <Skeleton className="h-10 w-full rounded-lg" />
+        </div>
       </div>
     </div>
   );
@@ -242,11 +283,67 @@ export function CartPageSkeleton() {
 
 export function CheckoutPageSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-6">
-      <Skeleton className="h-8 w-36" />
-      <div className="grid gap-8 lg:grid-cols-12">
-        <Skeleton className="lg:col-span-7 h-96 rounded-xl" />
-        <Skeleton className="lg:col-span-5 h-80 rounded-xl" />
+    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-8">
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-36" />
+        <Skeleton className="h-4 w-72" />
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-12 items-start">
+        <div className="glass-card rounded-2xl p-6 space-y-5 lg:col-span-7">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-3.5 w-28" />
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {[1, 2].map((n) => (
+              <div
+                key={n}
+                className="rounded-xl border border-border bg-surface p-3 space-y-2"
+              >
+                <Skeleton className="h-3.5 w-20" />
+                <Skeleton className="h-3 w-36" />
+                <Skeleton className="h-3 w-44" />
+              </div>
+            ))}
+          </div>
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="space-y-2">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-9 w-full rounded-none" />
+            </div>
+          ))}
+        </div>
+
+        <div className="glass-card rounded-2xl p-6 space-y-4 lg:col-span-5">
+          <Skeleton className="h-4 w-32" />
+          <div className="space-y-3 border-b border-border pb-4">
+            {[1, 2].map((n) => (
+              <div key={n} className="flex items-center justify-between gap-3">
+                <div className="space-y-1.5">
+                  <Skeleton className="h-3.5 w-36" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+                <Skeleton className="h-3.5 w-14" />
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-9 flex-1 rounded-none" />
+            <Skeleton className="h-9 w-20 rounded-lg" />
+          </div>
+          <div className="space-y-2 pt-2">
+            <div className="flex justify-between">
+              <Skeleton className="h-3.5 w-16" />
+              <Skeleton className="h-3.5 w-16" />
+            </div>
+            <div className="flex justify-between">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-5 w-20" />
+            </div>
+          </div>
+          <Skeleton className="h-11 w-full rounded-lg" />
+        </div>
       </div>
     </div>
   );
