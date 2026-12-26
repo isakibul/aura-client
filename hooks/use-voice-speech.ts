@@ -56,11 +56,13 @@ const blobToBase64 = (blob: Blob) =>
 export function useVoiceSpeech({
   language,
   muted,
+  continuous = false,
   onFinalTranscript,
   onSpeakEnd,
 }: {
   language: VoiceLanguage;
   muted: boolean;
+  continuous?: boolean;
   onFinalTranscript: (transcript: string) => void;
   onSpeakEnd?: () => void;
 }) {
@@ -88,6 +90,9 @@ export function useVoiceSpeech({
   const ttsWatchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onFinalRef = useRef(onFinalTranscript);
   const onSpeakEndRef = useRef(onSpeakEnd);
+  const continuousRef = useRef(continuous);
+  const manualStopRef = useRef(false);
+  const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     onFinalRef.current = onFinalTranscript;
@@ -96,6 +101,10 @@ export function useVoiceSpeech({
   useEffect(() => {
     onSpeakEndRef.current = onSpeakEnd;
   }, [onSpeakEnd]);
+
+  useEffect(() => {
+    continuousRef.current = continuous;
+  }, [continuous]);
 
   const stopVad = useCallback(() => {
     if (vadIntervalRef.current) {
@@ -148,6 +157,11 @@ export function useVoiceSpeech({
     }
 
     stopSpeaking();
+    manualStopRef.current = false;
+    if (restartTimerRef.current) {
+      clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
     setVoiceError(null);
     setInterimTranscript("");
 
@@ -182,13 +196,34 @@ export function useVoiceSpeech({
         stopMediaTracks();
         const chunks = audioChunksRef.current;
         audioChunksRef.current = [];
+
+        if (manualStopRef.current) {
+          return;
+        }
+
         if (chunks.length === 0 || (stoppedBySilenceTimeout && !speechDetected)) {
+          if (continuousRef.current) {
+            restartTimerRef.current = setTimeout(() => {
+              if (continuousRef.current && !manualStopRef.current) {
+                void startRecorderListening();
+              }
+            }, 150);
+          }
           return;
         }
 
         const actualMime = recorder.mimeType || mimeType || "audio/webm";
         const blob = new Blob(chunks, { type: actualMime });
-        if (blob.size < 400) return;
+        if (blob.size < 400) {
+          if (continuousRef.current) {
+            restartTimerRef.current = setTimeout(() => {
+              if (continuousRef.current && !manualStopRef.current) {
+                void startRecorderListening();
+              }
+            }, 150);
+          }
+          return;
+        }
 
         setTranscribing(true);
         try {
@@ -203,6 +238,12 @@ export function useVoiceSpeech({
           const text = res.transcript?.trim();
           if (text) {
             onFinalRef.current(text);
+          } else if (continuousRef.current && !manualStopRef.current) {
+            restartTimerRef.current = setTimeout(() => {
+              if (continuousRef.current && !manualStopRef.current) {
+                void startRecorderListening();
+              }
+            }, 250);
           } else {
             setVoiceError("Didn't catch that — tap the mic and try speaking again.");
           }
@@ -305,6 +346,11 @@ export function useVoiceSpeech({
   }, [language, stopMediaTracks, stopSpeaking]);
 
   const stopListening = useCallback(() => {
+    manualStopRef.current = true;
+    if (restartTimerRef.current) {
+      clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       try {
         mediaRecorderRef.current.stop();
@@ -325,6 +371,11 @@ export function useVoiceSpeech({
   }, [stopMediaTracks]);
 
   const startListening = useCallback(() => {
+    manualStopRef.current = false;
+    if (restartTimerRef.current) {
+      clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
     if (recorderMode) {
       void startRecorderListening();
       return;
@@ -344,6 +395,11 @@ export function useVoiceSpeech({
     }
 
     stopSpeaking();
+    manualStopRef.current = false;
+    if (restartTimerRef.current) {
+      clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
     setVoiceError(null);
     setInterimTranscript("");
 
@@ -405,6 +461,16 @@ export function useVoiceSpeech({
       setInterimTranscript("");
       if (text) {
         onFinalRef.current(text);
+      } else if (continuousRef.current && !manualStopRef.current) {
+        restartTimerRef.current = setTimeout(() => {
+          if (continuousRef.current && !manualStopRef.current) {
+            try {
+              recognition.start();
+            } catch {
+              // ignore
+            }
+          }
+        }, 200);
       }
     };
 
@@ -464,11 +530,14 @@ export function useVoiceSpeech({
 
   const speak = useCallback(
     (text: string) => {
-      if (muted || typeof window === "undefined") {
+      if (typeof window === "undefined") {
         return;
       }
       const clean = text.trim();
-      if (!clean) return;
+      if (muted || !clean) {
+        onSpeakEndRef.current?.();
+        return;
+      }
 
       stopSpeaking();
 
@@ -538,6 +607,10 @@ export function useVoiceSpeech({
 
   useEffect(() => {
     return () => {
+      manualStopRef.current = true;
+      if (restartTimerRef.current) {
+        clearTimeout(restartTimerRef.current);
+      }
       try {
         recognitionRef.current?.abort();
       } catch {

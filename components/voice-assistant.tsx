@@ -79,7 +79,13 @@ export function VoiceAssistant() {
   } = useVoiceSpeech({
     language,
     muted,
+    continuous: open && handsFree,
     onFinalTranscript: (transcript) => {
+      if (/^(stop listening|pause mic|bye|goodbye|close voice)\b/i.test(transcript.trim())) {
+        stopListening();
+        stopSpeaking();
+        return;
+      }
       void handleDispatch(transcript);
     },
     onSpeakEnd: () => {
@@ -139,7 +145,7 @@ export function VoiceAssistant() {
     .find((m) => m.role === "user");
   const isInitialState = messages.length <= 1;
 
-  // Compact Floating Launcher (when minimized)
+  // Compact Floating Launcher (when minimized) — 1 click opens & starts live listening
   if (!open) {
     return (
       <button
@@ -147,6 +153,9 @@ export function VoiceAssistant() {
         onClick={() => {
           openDrawer();
           setShowBubble(true);
+          if (supported) {
+            startListening();
+          }
         }}
         aria-label="Open Velocity Voice Navigator"
         className="fixed bottom-5 right-5 z-40 group inline-flex items-center gap-2.5 rounded-full bg-accent px-4 py-3 text-sm font-semibold capitalize text-accent-fg shadow-xl shadow-accent/30 ring-1 ring-white/15 hover:bg-accent-hover hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer print:hidden"
@@ -389,14 +398,17 @@ export function VoiceAssistant() {
             <button
               type="button"
               onClick={toggleHandsFree}
-              title="Toggle hands-free auto-listen"
-              className={`hidden sm:inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium capitalize transition-colors cursor-pointer ${
+              title="Toggle continuous always-listening voice mode"
+              className={`hidden sm:inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium capitalize transition-colors cursor-pointer ${
                 handsFree
                   ? "bg-accent text-accent-fg"
                   : "border border-border text-text-muted hover:bg-surface-hover hover:text-text"
               }`}
             >
-              Auto
+              {handsFree && (
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              )}
+              Live
             </button>
             <button
               type="button"

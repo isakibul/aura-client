@@ -109,7 +109,7 @@ export const useAssistantStore = create<AssistantState>((set, get) => ({
   thinking: false,
   language: "en-US",
   muted: false,
-  handsFree: false,
+  handsFree: true,
   mode: null,
   messages: [WELCOME_MESSAGE],
   pendingCheckout: null,
