@@ -55,9 +55,15 @@ function HomePageContent() {
     () => searchParams.get("category") || "",
   );
   const [activeBrand, setActiveBrand] = useState("");
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [inStockOnly, setInStockOnly] = useState(false);
+  const [minPrice, setMinPrice] = useState(
+    () => searchParams.get("minPrice") || "",
+  );
+  const [maxPrice, setMaxPrice] = useState(
+    () => searchParams.get("maxPrice") || "",
+  );
+  const [inStockOnly, setInStockOnly] = useState(
+    () => searchParams.get("inStock") === "1",
+  );
   const [dealsOnly, setDealsOnly] = useState(
     () => searchParams.get("deals") === "1",
   );
@@ -69,14 +75,20 @@ function HomePageContent() {
     null,
   );
 
-  // Sync URL query params when navigating from header search/category bar
+  // Sync URL query params when navigating from header search/category bar or Voice AI
   useEffect(() => {
     const qCat = searchParams.get("category") || "";
     const qSearch = searchParams.get("search") || "";
     const qDeals = searchParams.get("deals") === "1";
+    const qMin = searchParams.get("minPrice") || "";
+    const qMax = searchParams.get("maxPrice") || "";
+    const qInStock = searchParams.get("inStock") === "1";
     setActiveCategory(qCat);
     setSearch(qSearch);
     setDealsOnly(qDeals);
+    setMinPrice(qMin);
+    setMaxPrice(qMax);
+    setInStockOnly(qInStock);
     setPage(1);
   }, [searchParams]);
 

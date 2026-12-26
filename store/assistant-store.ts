@@ -65,6 +65,7 @@ export type AssistantChatResponse = {
   checkoutPreview: PendingCheckout | null;
   orderCreated: AssistantOrderSummary | null;
   navigateTo: string | null;
+  uiAction?: "OPEN_BAG" | "CLOSE_BAG" | null;
   requiresAuth: boolean;
   mode: "ai" | "local";
 };
@@ -155,6 +156,8 @@ export const useAssistantStore = create<AssistantState>((set, get) => ({
           message: trimmed,
           history,
           cartSessionId: tokenStorage.getCartSessionId(),
+          currentPath:
+            typeof window !== "undefined" ? window.location.pathname : null,
           language: get().language,
           pendingCheckout: get().pendingCheckout,
           confirmOrder: Boolean(options?.confirmOrder),
@@ -169,6 +172,11 @@ export const useAssistantStore = create<AssistantState>((set, get) => ({
 
       if (res.cartUpdated || res.orderCreated) {
         void useCartStore.getState().refreshCart();
+      }
+      if (res.uiAction === "OPEN_BAG") {
+        useCartStore.getState().openDrawer();
+      } else if (res.uiAction === "CLOSE_BAG") {
+        useCartStore.getState().closeDrawer();
       }
 
       const assistantMsg: AssistantMessage = {
