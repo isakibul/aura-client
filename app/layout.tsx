@@ -6,6 +6,7 @@ import { BagDrawer } from "@/components/bag-drawer";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { StoreHydrator } from "@/components/store-hydrator";
+import { VoiceAssistant } from "@/components/voice-assistant";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -65,6 +66,7 @@ export default async function RootLayout({
           <StoreHydrator />
           <Navbar />
           <BagDrawer />
+          <VoiceAssistant />
           <main className="flex-1 pt-[136px]">{children}</main>
           <Footer />
         </AppSessionProvider>
