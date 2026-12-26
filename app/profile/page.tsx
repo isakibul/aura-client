@@ -11,7 +11,11 @@ import { ApiError, apiRequest } from "@/lib/api";
 import { ShippingAddress, UserProfile } from "@/lib/types";
 
 export default function ProfilePage() {
-  const { data: session, status: sessionStatus } = useSession();
+  const {
+    data: session,
+    status: sessionStatus,
+    update: updateSession,
+  } = useSession();
   const authLoading = sessionStatus === "loading";
   const user = !session?.error ? (session?.user ?? null) : null;
 
@@ -118,6 +122,9 @@ export default function ProfilePage() {
           });
 
       setProfile(saved);
+      if (saved.name && saved.name !== session?.user?.name) {
+        await updateSession({ name: saved.name });
+      }
       showToast("Profile saved", "success");
     } catch (error) {
       showToast(

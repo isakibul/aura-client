@@ -148,7 +148,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         return {
           ...token,
@@ -159,6 +159,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           accessToken: user.accessToken,
           refreshToken: user.refreshToken,
           accessTokenExpires: user.accessTokenExpires,
+        };
+      }
+
+      if (
+        trigger === "update" &&
+        session &&
+        typeof session === "object" &&
+        "name" in session &&
+        typeof session.name === "string" &&
+        session.name.trim()
+      ) {
+        token = {
+          ...token,
+          name: session.name.trim(),
         };
       }
 
