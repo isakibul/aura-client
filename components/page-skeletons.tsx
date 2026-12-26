@@ -126,23 +126,98 @@ export function HomePageSkeleton() {
 
 export function ProductDetailsSkeleton() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-6">
-      <Skeleton className="h-4 w-32" />
-      <div className="grid gap-10 lg:grid-cols-12">
-        <Skeleton className="lg:col-span-6 aspect-square rounded-2xl" />
-        <div className="lg:col-span-6 space-y-5">
-          <div className="flex gap-2">
-            <Skeleton className="h-6 w-20" />
-            <Skeleton className="h-6 w-24" />
+    <div className="mx-auto max-w-6xl px-4 py-10 pb-24 lg:pb-12 sm:px-6 space-y-16">
+      <div>
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-2 mb-6">
+          <Skeleton className="h-3.5 w-16" />
+          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-3.5 w-20" />
+        </div>
+
+        <div className="grid gap-12 lg:grid-cols-12 items-start">
+          {/* Left Gallery + 3 Angle Thumbnails */}
+          <div className="lg:col-span-6 space-y-3">
+            <div className="rounded-3xl border border-border bg-surface-solid p-2 shadow-sm">
+              <Skeleton className="aspect-square w-full rounded-2xl" />
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              {[1, 2, 3].map((n) => (
+                <Skeleton key={n} className="aspect-square w-full rounded-xl" />
+              ))}
+            </div>
           </div>
-          <Skeleton className="h-9 w-3/4" />
-          <Skeleton className="h-7 w-24" />
-          <Skeleton className="h-20 w-full" />
-          <div className="flex gap-3">
-            <Skeleton className="h-11 w-28" />
-            <Skeleton className="h-11 flex-1" />
-            <Skeleton className="h-11 flex-1" />
+
+          {/* Right Product Info */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-6 w-20 rounded-md" />
+              <Skeleton className="h-6 w-24 rounded-md" />
+              <Skeleton className="h-6 w-16 rounded-md" />
+            </div>
+
+            <div className="space-y-3">
+              <Skeleton className="h-9 w-4/5" />
+              <div className="flex items-baseline gap-3">
+                <Skeleton className="h-8 w-28" />
+                <Skeleton className="h-5 w-16" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-11/12" />
+              <Skeleton className="h-4 w-2/3" />
+            </div>
+
+            {/* Qty + CTAs + Wishlist */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Skeleton className="h-11 w-28 rounded-xl" />
+              <Skeleton className="h-11 flex-1 min-w-[140px] rounded-xl" />
+              <Skeleton className="h-11 flex-1 min-w-[120px] rounded-xl" />
+              <Skeleton className="h-11 w-11 rounded-xl" />
+            </div>
+
+            {/* Delivery Estimator Card */}
+            <div className="rounded-2xl border border-border bg-surface-solid p-4 space-y-2.5">
+              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-3.5 w-64" />
+            </div>
+
+            {/* Info Tabs */}
+            <div className="space-y-3 pt-2">
+              <div className="flex gap-4 border-b border-border pb-2.5">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-28" />
+              </div>
+              <div className="space-y-2">
+                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3.5 w-5/6" />
+              </div>
+            </div>
           </div>
+        </div>
+      </div>
+
+      {/* Reviews Section Skeleton */}
+      <div className="border-t border-border pt-10 space-y-5">
+        <Skeleton className="h-7 w-48" />
+        <div className="grid gap-4 md:grid-cols-2">
+          {[1, 2].map((n) => (
+            <div
+              key={n}
+              className="rounded-2xl border border-border bg-surface-solid p-5 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-3.5 w-20" />
+              </div>
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-3.5 w-full" />
+            </div>
+          ))}
         </div>
       </div>
     </div>
