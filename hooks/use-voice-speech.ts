@@ -168,8 +168,14 @@ export function useVoiceSpeech({
     setInterimTranscript("");
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaStreamRef.current = stream;
+      let stream = mediaStreamRef.current;
+      const hasLiveTrack = stream
+        ?.getAudioTracks()
+        .some((t) => t.readyState === "live");
+      if (!stream || !hasLiveTrack) {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaStreamRef.current = stream;
+      }
       audioChunksRef.current = [];
 
       const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
@@ -195,11 +201,12 @@ export function useVoiceSpeech({
 
       recorder.onstop = async () => {
         setListening(false);
-        stopMediaTracks();
+        stopVad();
         const chunks = audioChunksRef.current;
         audioChunksRef.current = [];
 
         if (manualStopRef.current) {
+          stopMediaTracks();
           return;
         }
 
@@ -209,7 +216,9 @@ export function useVoiceSpeech({
               if (continuousRef.current && !manualStopRef.current) {
                 void startRecorderListening();
               }
-            }, 150);
+            }, 200);
+          } else {
+            stopMediaTracks();
           }
           return;
         }
@@ -222,9 +231,15 @@ export function useVoiceSpeech({
               if (continuousRef.current && !manualStopRef.current) {
                 void startRecorderListening();
               }
-            }, 150);
+            }, 200);
+          } else {
+            stopMediaTracks();
           }
           return;
+        }
+
+        if (!continuousRef.current) {
+          stopMediaTracks();
         }
 
         setTranscribing(true);
@@ -245,7 +260,7 @@ export function useVoiceSpeech({
               if (continuousRef.current && !manualStopRef.current) {
                 void startRecorderListening();
               }
-            }, 250);
+            }, 300);
           } else {
             setVoiceError("Didn't catch that — tap the mic and try speaking again.");
           }
@@ -261,7 +276,7 @@ export function useVoiceSpeech({
       };
 
       mediaRecorderRef.current = recorder;
-      recorder.start();
+      recorder.start(250);
       setListening(true);
 
       // Web Audio API Voice Activity Detection (auto-stop after ~1.3s of silence)
@@ -285,11 +300,13 @@ export function useVoiceSpeech({
           const startedAt = Date.now();
           let silenceStart: number | null = null;
 
-          const SPEECH_THRESHOLD = 0.01;
-          const SILENCE_THRESHOLD = 0.007;
-          const SILENCE_DURATION_MS = 1300;
-          const NO_SPEECH_TIMEOUT_MS = 7000;
+          const SPEECH_THRESHOLD = 0.016;
+          const SILENCE_THRESHOLD = 0.01;
+          const MIN_SPEECH_FRAMES = 3;
+          const SILENCE_DURATION_MS = 1400;
+          const NO_SPEECH_TIMEOUT_MS = 8000;
           const MAX_RECORDING_MS = 15000;
+          let loudFrames = 0;
 
           vadIntervalRef.current = setInterval(() => {
             if (!mediaRecorderRef.current || mediaRecorderRef.current.state !== "recording") {
@@ -311,19 +328,25 @@ export function useVoiceSpeech({
             const now = Date.now();
 
             if (rms >= SPEECH_THRESHOLD) {
-              speechDetected = true;
+              loudFrames += 1;
+              if (loudFrames >= MIN_SPEECH_FRAMES) {
+                speechDetected = true;
+              }
               silenceStart = null;
-            } else if (speechDetected && rms < SILENCE_THRESHOLD) {
-              if (silenceStart === null) {
-                silenceStart = now;
-              } else if (now - silenceStart >= SILENCE_DURATION_MS) {
-                stopVad();
-                try {
-                  mediaRecorderRef.current.stop();
-                } catch {
-                  // ignore
+            } else {
+              loudFrames = 0;
+              if (speechDetected && rms < SILENCE_THRESHOLD) {
+                if (silenceStart === null) {
+                  silenceStart = now;
+                } else if (now - silenceStart >= SILENCE_DURATION_MS) {
+                  stopVad();
+                  try {
+                    mediaRecorderRef.current.stop();
+                  } catch {
+                    // ignore
+                  }
+                  return;
                 }
-                return;
               }
             }
 
