@@ -738,7 +738,10 @@ export function ProductDetailClient({ productId }: { productId: string }) {
                       </span>
                     </div>
                   </div>
-                  {user && (user.id === rev.userId || user.role === "ADMIN") && (
+                  {user &&
+                    (user.id === rev.userId ||
+                      user.role === "ADMIN" ||
+                      user.role === "SUPERADMIN") && (
                     <button
                       type="button"
                       onClick={() => void handleDeleteReview(rev.id)}
