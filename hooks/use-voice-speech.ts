@@ -166,13 +166,7 @@ export function useVoiceSpeech({
     setInterimTranscript("");
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;
       audioChunksRef.current = [];
 
@@ -284,13 +278,10 @@ export function useVoiceSpeech({
 
           const data = new Float32Array(analyser.fftSize);
           const startedAt = Date.now();
-          let consecutiveLoudFrames = 0;
           let silenceStart: number | null = null;
 
-          // Require sustained voice energy (>= 3 frames / ~240ms) to ignore clicks & fan hum
-          const SPEECH_THRESHOLD = 0.036;
-          const SILENCE_THRESHOLD = 0.018;
-          const MIN_SPEECH_FRAMES = 3;
+          const SPEECH_THRESHOLD = 0.018;
+          const SILENCE_THRESHOLD = 0.013;
           const SILENCE_DURATION_MS = 1300;
           const NO_SPEECH_TIMEOUT_MS = 7000;
           const MAX_RECORDING_MS = 15000;
@@ -310,25 +301,19 @@ export function useVoiceSpeech({
             const now = Date.now();
 
             if (rms >= SPEECH_THRESHOLD) {
-              consecutiveLoudFrames += 1;
-              if (consecutiveLoudFrames >= MIN_SPEECH_FRAMES) {
-                speechDetected = true;
-              }
+              speechDetected = true;
               silenceStart = null;
-            } else {
-              consecutiveLoudFrames = 0;
-              if (speechDetected && rms < SILENCE_THRESHOLD) {
-                if (silenceStart === null) {
-                  silenceStart = now;
-                } else if (now - silenceStart >= SILENCE_DURATION_MS) {
-                  stopVad();
-                  try {
-                    mediaRecorderRef.current.stop();
-                  } catch {
-                    // ignore
-                  }
-                  return;
+            } else if (speechDetected && rms < SILENCE_THRESHOLD) {
+              if (silenceStart === null) {
+                silenceStart = now;
+              } else if (now - silenceStart >= SILENCE_DURATION_MS) {
+                stopVad();
+                try {
+                  mediaRecorderRef.current.stop();
+                } catch {
+                  // ignore
                 }
+                return;
               }
             }
 
@@ -524,10 +509,7 @@ export function useVoiceSpeech({
             audioUrlRef.current = null;
           }
           audioElRef.current = null;
-          // 450ms cooldown so speaker tail reverb isn't picked up by the mic
-          restartTimerRef.current = setTimeout(() => {
-            onSpeakEndRef.current?.();
-          }, 450);
+          onSpeakEndRef.current?.();
         };
         audio.onerror = () => {
           setSpeaking(false);
@@ -595,9 +577,7 @@ export function useVoiceSpeech({
       utterance.onend = () => {
         utteranceRef.current = null;
         setSpeaking(false);
-        restartTimerRef.current = setTimeout(() => {
-          onSpeakEndRef.current?.();
-        }, 450);
+        onSpeakEndRef.current?.();
       };
       utterance.onerror = () => {
         utteranceRef.current = null;
