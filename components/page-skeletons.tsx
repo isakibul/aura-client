@@ -353,7 +353,19 @@ export function OrdersRowsSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div className="space-y-3">
       {Array.from({ length: count }).map((_, idx) => (
-        <Skeleton key={idx} className="h-20 w-full rounded-xl" />
+        <div
+          key={idx}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border bg-surface-solid p-5 shadow-2xs"
+        >
+          <div className="space-y-2">
+            <Skeleton className="h-3.5 w-48" />
+            <Skeleton className="h-3 w-36" />
+          </div>
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-6 w-20 rounded-md" />
+            <Skeleton className="h-5 w-16" />
+          </div>
+        </div>
       ))}
     </div>
   );
@@ -361,8 +373,14 @@ export function OrdersRowsSkeleton({ count = 4 }: { count?: number }) {
 
 export function OrdersPageSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-6">
-      <Skeleton className="h-8 w-36" />
+    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-36" />
+          <Skeleton className="h-4 w-56" />
+        </div>
+        <Skeleton className="h-9 w-36 rounded-none" />
+      </div>
       <OrdersRowsSkeleton count={4} />
     </div>
   );
@@ -371,8 +389,52 @@ export function OrdersPageSkeleton() {
 export function OrderDetailsSkeleton() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 space-y-6">
-      <Skeleton className="h-4 w-32" />
-      <Skeleton className="h-96 w-full rounded-2xl" />
+      <Skeleton className="h-4 w-28" />
+      <div className="rounded-2xl border border-border bg-surface-solid p-6 sm:p-8 shadow-2xs space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-40" />
+            <Skeleton className="h-6 w-36" />
+            <Skeleton className="h-3 w-44" />
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-9 w-24 rounded-lg" />
+            <Skeleton className="h-9 w-24 rounded-lg" />
+          </div>
+        </div>
+
+        {/* 4-Step Progress Tracker */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {[1, 2, 3, 4].map((n) => (
+            <Skeleton key={n} className="h-11 w-full rounded-xl" />
+          ))}
+        </div>
+
+        {/* Order Items */}
+        <div className="space-y-3 border-t border-border pt-5">
+          {[1, 2].map((n) => (
+            <div key={n} className="flex items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <Skeleton className="h-4 w-48" />
+                <Skeleton className="h-3 w-28" />
+              </div>
+              <Skeleton className="h-4 w-16" />
+            </div>
+          ))}
+        </div>
+
+        {/* Totals */}
+        <div className="border-t border-border pt-4 space-y-2 max-w-xs ml-auto">
+          <div className="flex justify-between">
+            <Skeleton className="h-3.5 w-20" />
+            <Skeleton className="h-3.5 w-16" />
+          </div>
+          <div className="flex justify-between">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-5 w-20" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
