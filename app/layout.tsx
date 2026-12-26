@@ -5,6 +5,7 @@ import { AppSessionProvider } from "@/components/app-session-provider";
 import { BagDrawer } from "@/components/bag-drawer";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
+import { AiAssistant } from "@/components/ai-assistant";
 import { StoreHydrator } from "@/components/store-hydrator";
 import "./globals.css";
 
@@ -65,6 +66,7 @@ export default async function RootLayout({
           <StoreHydrator />
           <Navbar />
           <BagDrawer />
+          <AiAssistant />
           <main className="flex-1 pt-[136px]">{children}</main>
           <Footer />
         </AppSessionProvider>
