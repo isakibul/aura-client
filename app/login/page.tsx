@@ -32,7 +32,9 @@ export default function LoginPage() {
             ? res.code
             : res.error === "CredentialsSignin"
               ? "Invalid credentials or unverified account"
-              : res.error,
+              : res.error === "Configuration"
+                ? "Authentication server is unavailable. Please ensure the backend is running."
+                : res.error,
         );
       }
 

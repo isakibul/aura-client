@@ -94,11 +94,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const loginRes = await fetch(`${GATEWAY_API_URL}/auth/login`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        });
+        let loginRes: Response;
+        try {
+          loginRes = await fetch(`${GATEWAY_API_URL}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+        } catch {
+          class AuthServiceUnavailableError extends CredentialsSignin {
+            code = "Unable to reach authentication server. Please try again.";
+          }
+          throw new AuthServiceUnavailableError();
+        }
 
         if (!loginRes.ok) {
           const err = (await loginRes.json().catch(() => ({}))) as {
@@ -107,7 +115,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           };
           const msg =
             err.details?.message || err.message || "Invalid credentials";
-          if (loginRes.status >= 500) {
+          if (loginRes.status >= 500 || loginRes.status === 429) {
             class AuthServerError extends CredentialsSignin {
               code = msg;
             }
@@ -121,11 +129,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           refreshToken: string;
         };
 
-        const verifyRes = await fetch(`${GATEWAY_API_URL}/auth/verify-token`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ accessToken: tokens.accessToken }),
-        });
+        let verifyRes: Response;
+        try {
+          verifyRes = await fetch(`${GATEWAY_API_URL}/auth/verify-token`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ accessToken: tokens.accessToken }),
+          });
+        } catch {
+          class AuthServiceUnavailableError extends CredentialsSignin {
+            code = "Unable to reach authentication server. Please try again.";
+          }
+          throw new AuthServiceUnavailableError();
+        }
 
         if (!verifyRes.ok) {
           return null;
