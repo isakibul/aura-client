@@ -73,6 +73,7 @@ export function useVoiceSpeech({
     () => !getRecognitionCtor() && supportsMediaRecorder(),
   );
   const [listening, setListening] = useState(false);
+  const [micLevel, setMicLevel] = useState(0);
   const [transcribing, setTranscribing] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState("");
@@ -115,6 +116,7 @@ export function useVoiceSpeech({
       void audioCtxRef.current.close().catch(() => {});
       audioCtxRef.current = null;
     }
+    setMicLevel(0);
   }, []);
 
   const stopMediaTracks = useCallback(() => {
@@ -270,6 +272,9 @@ export function useVoiceSpeech({
             .webkitAudioContext;
         if (AudioCtx) {
           const audioCtx = new AudioCtx();
+          if (audioCtx.state === "suspended") {
+            await audioCtx.resume().catch(() => {});
+          }
           audioCtxRef.current = audioCtx;
           const source = audioCtx.createMediaStreamSource(stream);
           const analyser = audioCtx.createAnalyser();
@@ -280,8 +285,8 @@ export function useVoiceSpeech({
           const startedAt = Date.now();
           let silenceStart: number | null = null;
 
-          const SPEECH_THRESHOLD = 0.018;
-          const SILENCE_THRESHOLD = 0.013;
+          const SPEECH_THRESHOLD = 0.01;
+          const SILENCE_THRESHOLD = 0.007;
           const SILENCE_DURATION_MS = 1300;
           const NO_SPEECH_TIMEOUT_MS = 7000;
           const MAX_RECORDING_MS = 15000;
@@ -292,12 +297,17 @@ export function useVoiceSpeech({
               return;
             }
 
+            if (audioCtx.state === "suspended") {
+              void audioCtx.resume().catch(() => {});
+            }
+
             analyser.getFloatTimeDomainData(data);
             let sumSq = 0;
             for (let i = 0; i < data.length; i += 1) {
               sumSq += data[i] * data[i];
             }
             const rms = Math.sqrt(sumSq / data.length);
+            setMicLevel(Math.min(1, rms * 18));
             const now = Date.now();
 
             if (rms >= SPEECH_THRESHOLD) {
@@ -345,30 +355,37 @@ export function useVoiceSpeech({
     }
   }, [language, stopMediaTracks, stopSpeaking]);
 
-  const stopListening = useCallback(() => {
-    manualStopRef.current = true;
-    if (restartTimerRef.current) {
-      clearTimeout(restartTimerRef.current);
-      restartTimerRef.current = null;
-    }
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
-      try {
-        mediaRecorderRef.current.stop();
-      } catch {
-        stopMediaTracks();
-        setListening(false);
+  const stopListening = useCallback(
+    (sendRecording = false) => {
+      manualStopRef.current = !sendRecording;
+      if (restartTimerRef.current) {
+        clearTimeout(restartTimerRef.current);
+        restartTimerRef.current = null;
       }
-      return;
-    }
+      if (
+        mediaRecorderRef.current &&
+        mediaRecorderRef.current.state !== "inactive"
+      ) {
+        stopVad();
+        try {
+          mediaRecorderRef.current.stop();
+        } catch {
+          stopMediaTracks();
+          setListening(false);
+        }
+        return;
+      }
 
-    try {
-      recognitionRef.current?.stop();
-    } catch {
-      // ignore
-    }
-    setListening(false);
-    setInterimTranscript("");
-  }, [stopMediaTracks]);
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      setListening(false);
+      setInterimTranscript("");
+    },
+    [stopMediaTracks, stopVad],
+  );
 
   const startListening = useCallback(() => {
     manualStopRef.current = false;
@@ -632,6 +649,7 @@ export function useVoiceSpeech({
     supported,
     recorderMode,
     listening,
+    micLevel,
     transcribing,
     speaking,
     interimTranscript,

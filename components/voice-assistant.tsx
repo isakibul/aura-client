@@ -68,6 +68,7 @@ export function VoiceAssistant() {
     supported,
     recorderMode,
     listening,
+    micLevel,
     transcribing,
     speaking,
     interimTranscript,
@@ -286,11 +287,24 @@ export function VoiceAssistant() {
                 )}
 
                 {listening ? (
-                  <div className="text-xs font-medium text-accent-text">
-                    {interimTranscript ||
-                      (recorderMode
-                        ? "Listening... pause when done (auto-sends)"
-                        : "Listening... speak your command.")}
+                  <div className="flex items-center gap-2 text-xs font-medium text-accent-text">
+                    <span className="inline-flex items-end gap-0.5 h-3.5 shrink-0" aria-hidden="true">
+                      {[0.6, 1, 0.75].map((mult, idx) => (
+                        <span
+                          key={idx}
+                          className="w-0.5 rounded-full bg-rose-500 transition-all duration-75"
+                          style={{
+                            height: `${Math.max(3, Math.round(micLevel * 14 * mult))}px`,
+                          }}
+                        />
+                      ))}
+                    </span>
+                    <span className="truncate">
+                      {interimTranscript ||
+                        (recorderMode
+                          ? "Listening... pause or tap mic to send"
+                          : "Listening... speak your command.")}
+                    </span>
                   </div>
                 ) : transcribing ? (
                   <div className="text-xs text-text-muted">
@@ -390,7 +404,7 @@ export function VoiceAssistant() {
             disabled={!supported || thinking || transcribing}
             onClick={() => {
               setShowBubble(true);
-              if (listening) stopListening();
+              if (listening) stopListening(true);
               else startListening();
             }}
             aria-label={listening ? "Stop listening" : "Start speaking"}
