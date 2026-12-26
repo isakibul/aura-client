@@ -279,10 +279,12 @@ export function useVoiceSpeech({
           const data = new Float32Array(analyser.fftSize);
           const startedAt = Date.now();
           let silenceStart: number | null = null;
+          let baselineSum = 0;
+          let baselineCount = 0;
+          let ambientFloor = 0.008;
 
-          const SPEECH_THRESHOLD = 0.018;
-          const SILENCE_THRESHOLD = 0.013;
-          const SILENCE_DURATION_MS = 1300;
+          const CALIBRATION_MS = 320;
+          const SILENCE_DURATION_MS = 1200;
           const NO_SPEECH_TIMEOUT_MS = 7000;
           const MAX_RECORDING_MS = 15000;
 
@@ -299,11 +301,23 @@ export function useVoiceSpeech({
             }
             const rms = Math.sqrt(sumSq / data.length);
             const now = Date.now();
+            const elapsed = now - startedAt;
 
-            if (rms >= SPEECH_THRESHOLD) {
+            // Calibrate room ambient noise floor during the first ~320ms
+            if (elapsed <= CALIBRATION_MS) {
+              baselineSum += rms;
+              baselineCount += 1;
+              ambientFloor = Math.min(0.04, baselineSum / baselineCount);
+              return;
+            }
+
+            const speechThreshold = Math.max(0.014, ambientFloor * 2.1);
+            const silenceThreshold = Math.max(0.01, ambientFloor * 1.45);
+
+            if (rms >= speechThreshold) {
               speechDetected = true;
               silenceStart = null;
-            } else if (speechDetected && rms < SILENCE_THRESHOLD) {
+            } else if (speechDetected && rms < silenceThreshold) {
               if (silenceStart === null) {
                 silenceStart = now;
               } else if (now - silenceStart >= SILENCE_DURATION_MS) {
