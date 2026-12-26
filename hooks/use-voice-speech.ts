@@ -80,6 +80,10 @@ export function useVoiceSpeech({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const audioElRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const ttsWatchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onFinalRef = useRef(onFinalTranscript);
   const onSpeakEndRef = useRef(onSpeakEnd);
 
@@ -97,8 +101,26 @@ export function useVoiceSpeech({
   }, []);
 
   const stopSpeaking = useCallback(() => {
+    if (ttsWatchdogRef.current) {
+      clearTimeout(ttsWatchdogRef.current);
+      ttsWatchdogRef.current = null;
+    }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
+    }
+    utteranceRef.current = null;
+    if (audioElRef.current) {
+      try {
+        audioElRef.current.pause();
+        audioElRef.current.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      audioElRef.current = null;
+    }
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = null;
     }
     setSpeaking(false);
   }, []);
@@ -300,20 +322,75 @@ export function useVoiceSpeech({
     }
   }, [language, recorderMode, startRecorderListening, stopSpeaking]);
 
+  const speakWithServerAudio = useCallback(
+    async (cleanText: string) => {
+      try {
+        const apiBase =
+          process.env.NEXT_PUBLIC_API_URL || "http://localhost:8081/api";
+        const res = await fetch(`${apiBase}/assistant/tts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: cleanText.slice(0, 580), language }),
+        });
+        if (!res.ok) return;
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        audioUrlRef.current = url;
+
+        const audio = new Audio(url);
+        audioElRef.current = audio;
+
+        audio.onplay = () => setSpeaking(true);
+        audio.onended = () => {
+          setSpeaking(false);
+          if (audioUrlRef.current === url) {
+            URL.revokeObjectURL(url);
+            audioUrlRef.current = null;
+          }
+          audioElRef.current = null;
+          onSpeakEndRef.current?.();
+        };
+        audio.onerror = () => {
+          setSpeaking(false);
+          if (audioUrlRef.current === url) {
+            URL.revokeObjectURL(url);
+            audioUrlRef.current = null;
+          }
+          audioElRef.current = null;
+        };
+
+        await audio.play();
+      } catch {
+        setSpeaking(false);
+      }
+    },
+    [language],
+  );
+
   const speak = useCallback(
     (text: string) => {
-      if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) {
+      if (muted || typeof window === "undefined") {
         return;
       }
       const clean = text.trim();
       if (!clean) return;
 
-      window.speechSynthesis.cancel();
+      stopSpeaking();
+
+      const hasBrowserSynth = "speechSynthesis" in window;
+      const voices = hasBrowserSynth ? window.speechSynthesis.getVoices() : [];
+
+      // On Linux Brave/Chromium where no OS voices are installed, use server MP3 TTS directly!
+      if (!hasBrowserSynth || voices.length === 0) {
+        void speakWithServerAudio(clean);
+        return;
+      }
+
       const utterance = new SpeechSynthesisUtterance(clean);
       utterance.lang = language;
       utterance.rate = 1.03;
 
-      const voices = window.speechSynthesis.getVoices();
       const langPrefix = language.split("-")[0].toLowerCase();
       const preferred =
         voices.find(
@@ -325,16 +402,44 @@ export function useVoiceSpeech({
         utterance.voice = preferred;
       }
 
-      utterance.onstart = () => setSpeaking(true);
+      let started = false;
+      utterance.onstart = () => {
+        started = true;
+        if (ttsWatchdogRef.current) {
+          clearTimeout(ttsWatchdogRef.current);
+          ttsWatchdogRef.current = null;
+        }
+        setSpeaking(true);
+      };
       utterance.onend = () => {
+        utteranceRef.current = null;
         setSpeaking(false);
         onSpeakEndRef.current?.();
       };
-      utterance.onerror = () => setSpeaking(false);
+      utterance.onerror = () => {
+        utteranceRef.current = null;
+        setSpeaking(false);
+        if (!started) {
+          void speakWithServerAudio(clean);
+        }
+      };
 
-      window.speechSynthesis.speak(utterance);
+      utteranceRef.current = utterance;
+      // Small delay after cancel() avoids Chromium silently dropping the next speak()
+      setTimeout(() => {
+        window.speechSynthesis.speak(utterance);
+      }, 50);
+
+      // Watchdog: if browser TTS silently stalls (common on Linux), fall back to server MP3 TTS
+      ttsWatchdogRef.current = setTimeout(() => {
+        if (!started) {
+          window.speechSynthesis.cancel();
+          utteranceRef.current = null;
+          void speakWithServerAudio(clean);
+        }
+      }, 700);
     },
-    [language, muted],
+    [language, muted, stopSpeaking, speakWithServerAudio],
   );
 
   useEffect(() => {
@@ -352,11 +457,9 @@ export function useVoiceSpeech({
         }
       }
       stopMediaTracks();
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopSpeaking();
     };
-  }, [stopMediaTracks]);
+  }, [stopMediaTracks, stopSpeaking]);
 
   return {
     supported,
