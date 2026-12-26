@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import {
-  AuraLogo,
+  VelocityLogo,
   ChevronDownIcon,
   HeartIcon,
   LogOutIcon,
@@ -142,9 +142,9 @@ export function Navbar() {
       <div className="relative z-20 border-b border-border bg-surface-solid/95 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <AuraLogo className="h-8 w-8 transition-transform duration-300 group-hover:scale-105" />
+            <VelocityLogo className="h-8 w-8 transition-transform duration-300 group-hover:scale-105" />
             <span className="hidden sm:inline text-base font-semibold tracking-tight text-text">
-              Aura Shop
+              Velocity
             </span>
           </Link>
 

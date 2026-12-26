@@ -17,7 +17,7 @@ export async function generateMetadata({
       next: { revalidate: 60 },
     });
     if (!res.ok) {
-      return { title: "Product | Aura Shop" };
+      return { title: "Product | Velocity" };
     }
     const product = (await res.json()) as {
       name: string;
@@ -25,9 +25,9 @@ export async function generateMetadata({
       imageUrl?: string | null;
       price: number;
     };
-    const title = `${product.name} — $${Number(product.price).toFixed(0)} | Aura Shop`;
+    const title = `${product.name} — $${Number(product.price).toFixed(0)} | Velocity`;
     const description =
-      product.description || `Shop ${product.name} at Aura Shop.`;
+      product.description || `Shop ${product.name} at Velocity.`;
     return {
       title,
       description,

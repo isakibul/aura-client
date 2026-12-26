@@ -1,6 +1,6 @@
 type IconProps = { className?: string };
 
-export function AuraLogo({ className = "h-8 w-8" }: IconProps) {
+export function VelocityLogo({ className = "h-8 w-8" }: IconProps) {
   return (
     <span
       className={`inline-flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#234175] via-[#162d54] to-[#081226] text-white ring-1 ring-blue-300/20 shadow-xs ${className}`}
@@ -11,12 +11,12 @@ export function AuraLogo({ className = "h-8 w-8" }: IconProps) {
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.1"
+        strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d="M12 3 4.5 20h3.2l1.6-3.8h5.4L16.3 20h3.2L12 3Z" />
-        <path d="M10.4 13.4 12 9.4l1.6 4" />
+        <path d="M4.5 5 12 19.5 19.5 5" />
+        <path d="M8.8 5 12 11.4 15.2 5" />
       </svg>
     </span>
   );

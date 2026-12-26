@@ -516,7 +516,7 @@ export function ProductDetailClient({ productId }: { productId: string }) {
                   <div className="border-b border-border pb-2">
                     <dt className="text-text-subtle">Brand</dt>
                     <dd className="font-medium text-text mt-0.5">
-                      {product.brand || "Aura Studio"}
+                      {product.brand || "Velocity Studio"}
                     </dd>
                   </div>
                   <div className="border-b border-border pb-2">
@@ -540,7 +540,7 @@ export function ProductDetailClient({ productId }: { productId: string }) {
                   <div>
                     <dt className="text-text-subtle">Warranty</dt>
                     <dd className="font-medium text-text mt-0.5">
-                      1-Year Aura Care
+                      1-Year Velocity Care
                     </dd>
                   </div>
                 </dl>

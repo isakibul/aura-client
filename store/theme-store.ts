@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 export type Theme = "light" | "dark";
 
-const STORAGE_KEY = "aura-theme";
+const STORAGE_KEY = "velocity-theme";
 
 type ThemeState = {
   theme: Theme;

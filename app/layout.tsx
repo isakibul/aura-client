@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Aura Shop | Curated Tech & Everyday Essentials",
+  title: "Velocity | Curated Workspace & Productivity Gear",
   description:
     "Modern e-commerce storefront for curated workspace hardware, audio gear, and everyday essentials.",
 };
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 const themeScript = `
 (function() {
   try {
-    var stored = localStorage.getItem('aura-theme');
+    var stored = localStorage.getItem('velocity-theme');
     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     if (stored === 'dark' || (!stored && prefersDark)) {
       document.documentElement.classList.add('dark');

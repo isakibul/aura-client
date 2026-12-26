@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { AuraLogo } from "@/components/icons";
+import { VelocityLogo } from "@/components/icons";
 import { btnPrimaryCls, inputCls } from "@/components/ui";
 
 export function Footer() {
@@ -23,9 +23,9 @@ export function Footer() {
         {/* Brand & Trust */}
         <div className="lg:col-span-4 space-y-4">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <AuraLogo className="h-7 w-7" />
+            <VelocityLogo className="h-7 w-7" />
             <span className="text-base font-semibold tracking-tight text-text">
-              Aura Shop
+              Velocity
             </span>
           </Link>
           <p className="text-xs text-text-muted leading-relaxed max-w-xs">
@@ -154,8 +154,8 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-between gap-2 border-t border-border pt-8 text-xs text-text-subtle sm:flex-row">
-          <p>© {new Date().getFullYear()} Aura Shop. All rights reserved.</p>
-          <p>Free shipping over $100 · Cash on Delivery · 1-Year Aura Care</p>
+          <p>© {new Date().getFullYear()} Velocity. All rights reserved.</p>
+          <p>Free shipping over $100 · Cash on Delivery · 1-Year Velocity Care</p>
         </div>
       </div>
     </footer>

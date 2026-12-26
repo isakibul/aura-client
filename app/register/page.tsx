@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { AuraLogo } from "@/components/icons";
+import { VelocityLogo } from "@/components/icons";
 import { btnPrimaryCls, inputCls } from "@/components/ui";
 import { showToast } from "@/lib/toast";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -42,12 +42,12 @@ export default function RegisterPage() {
   return (
     <div className="mx-auto max-w-sm px-4 py-16 sm:px-6 space-y-6">
       <div className="flex flex-col items-center text-center">
-        <AuraLogo className="h-10 w-10 rounded-xl mb-3" />
+        <VelocityLogo className="h-10 w-10 rounded-xl mb-3" />
         <h1 className="text-xl font-semibold tracking-tight text-text">
           Create an account
         </h1>
         <p className="mt-1 text-sm text-text-muted">
-          Join Aura Shop to track orders and save your details.
+          Join Velocity to track orders and save your details.
         </p>
       </div>
 
