@@ -47,6 +47,7 @@ export function VoiceAssistant() {
   const [showBubble, setShowBubble] = useState(true);
   const startListeningRef = useRef<() => void>(() => {});
   const speakRef = useRef<(t: string) => void>(() => {});
+  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleDispatch = useCallback(
     async (text: string, opts?: { confirmOrder?: boolean }) => {
@@ -121,6 +122,48 @@ export function VoiceAssistant() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, toggleDrawer, closeDrawer, stopListening, stopSpeaking]);
 
+  // Auto-hide reply bubble 5s after agent finishes speaking so the screen stays clear
+  useEffect(() => {
+    if (hideTimerRef.current) {
+      clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
+
+    const lastMsg = [...messages].reverse().find((m) => m.role === "assistant");
+    const shouldStayOpen =
+      !showBubble ||
+      listening ||
+      transcribing ||
+      thinking ||
+      speaking ||
+      Boolean(voiceError) ||
+      Boolean(pendingCheckout) ||
+      Boolean(lastMsg?.requiresAuth) ||
+      messages.length <= 1;
+
+    if (shouldStayOpen) return;
+
+    hideTimerRef.current = setTimeout(() => {
+      setShowBubble(false);
+    }, 5000);
+
+    return () => {
+      if (hideTimerRef.current) {
+        clearTimeout(hideTimerRef.current);
+        hideTimerRef.current = null;
+      }
+    };
+  }, [
+    showBubble,
+    listening,
+    transcribing,
+    thinking,
+    speaking,
+    voiceError,
+    pendingCheckout,
+    messages,
+  ]);
+
   const handleMinimize = () => {
     stopListening();
     stopSpeaking();
@@ -170,8 +213,8 @@ export function VoiceAssistant() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex flex-col items-center px-3 sm:px-4 print:hidden">
-      <div className="pointer-events-auto w-full max-w-xl space-y-2.5">
+    <div className="pointer-events-none fixed bottom-5 right-5 z-40 flex flex-col items-end w-[calc(100vw-2.5rem)] max-w-[340px] print:hidden">
+      <div className="pointer-events-auto w-full space-y-2">
         {/* Floating Checkout Confirmation Card (only when awaiting confirmation) */}
         {pendingCheckout && (
           <div className="rounded-2xl border border-brand/35 bg-surface-solid/95 backdrop-blur-xl p-4 shadow-2xl space-y-3 animate-fade-up">
@@ -337,10 +380,10 @@ export function VoiceAssistant() {
           </div>
         )}
 
-        {/* Main Floating Bottom Voice Dock */}
+        {/* Main Floating Bottom-Right Compact Voice Pill */}
         <form
           onSubmit={handleFormSubmit}
-          className="flex items-center gap-2 rounded-full border border-border-strong bg-surface-solid/95 backdrop-blur-xl px-2.5 py-2 shadow-2xl ring-1 ring-brand/15"
+          className="flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-solid/95 backdrop-blur-xl px-2 py-1.5 shadow-2xl ring-1 ring-brand/15"
         >
           <button
             type="button"
@@ -360,7 +403,7 @@ export function VoiceAssistant() {
                     : "Stop listening"
                   : "Tap to speak"
             }
-            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all cursor-pointer disabled:opacity-40 ${
+            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all cursor-pointer disabled:opacity-40 ${
               listening
                 ? "bg-rose-600 text-white ring-4 ring-rose-500/25 animate-pulse"
                 : speaking
@@ -379,21 +422,21 @@ export function VoiceAssistant() {
             placeholder={
               listening
                 ? recorderMode
-                  ? "Listening... pause to auto-send"
+                  ? "Listening..."
                   : "Listening..."
                 : transcribing
                   ? "Transcribing..."
-                  : "Say 'show keyboards under $150' or 'open my bag'..."
+                  : "Speak or type..."
             }
-            className="flex-1 min-w-0 bg-transparent px-1.5 py-1.5 text-xs sm:text-sm text-text placeholder:text-text-subtle focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent px-1 py-1 text-xs text-text placeholder:text-text-subtle focus:outline-none"
           />
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0">
             <button
               type="button"
               onClick={toggleHandsFree}
               title="Toggle continuous always-listening voice mode"
-              className={`hidden sm:inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium capitalize transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium capitalize transition-colors cursor-pointer ${
                 handsFree
                   ? "bg-accent text-accent-fg"
                   : "border border-border text-text-muted hover:bg-surface-hover hover:text-text"
@@ -410,7 +453,7 @@ export function VoiceAssistant() {
                 setLanguage(language === "en-US" ? "bn-BD" : "en-US")
               }
               title="Switch voice language (EN / BN)"
-              className="rounded-full border border-border px-2 py-1 font-mono text-[11px] font-semibold text-text-muted hover:bg-accent hover:text-accent-fg hover:border-accent transition-colors cursor-pointer"
+              className="rounded-full border border-border px-1.5 py-1 font-mono text-[10px] font-semibold text-text-muted hover:bg-accent hover:text-accent-fg hover:border-accent transition-colors cursor-pointer"
             >
               {language === "en-US" ? "EN" : "BN"}
             </button>
@@ -422,12 +465,12 @@ export function VoiceAssistant() {
               }}
               aria-label={muted ? "Unmute voice replies" : "Mute voice replies"}
               title={muted ? "Unmute voice" : "Mute voice"}
-              className="rounded-full p-1.5 text-text-muted hover:bg-surface-hover hover:text-text transition-colors cursor-pointer"
+              className="rounded-full p-1 text-text-muted hover:bg-surface-hover hover:text-text transition-colors cursor-pointer"
             >
               {muted ? (
-                <VolumeXIcon className="h-4 w-4" />
+                <VolumeXIcon className="h-3.5 w-3.5" />
               ) : (
-                <Volume2Icon className="h-4 w-4" />
+                <Volume2Icon className="h-3.5 w-3.5" />
               )}
             </button>
             {input.trim() && (
@@ -435,9 +478,9 @@ export function VoiceAssistant() {
                 type="submit"
                 disabled={thinking}
                 aria-label="Send command"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-fg hover:bg-accent-hover transition-colors cursor-pointer"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent text-accent-fg hover:bg-accent-hover transition-colors cursor-pointer"
               >
-                <SendIcon className="h-3.5 w-3.5" />
+                <SendIcon className="h-3 w-3" />
               </button>
             )}
             <button
@@ -445,9 +488,9 @@ export function VoiceAssistant() {
               onClick={handleMinimize}
               aria-label="Minimize voice dock"
               title="Minimize (Esc)"
-              className="rounded-full p-1.5 text-text-muted hover:bg-surface-hover hover:text-text transition-colors cursor-pointer"
+              className="rounded-full p-1 text-text-muted hover:bg-surface-hover hover:text-text transition-colors cursor-pointer"
             >
-              <XIcon className="h-4 w-4" />
+              <XIcon className="h-3.5 w-3.5" />
             </button>
           </div>
         </form>
