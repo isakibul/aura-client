@@ -441,31 +441,125 @@ export function OrderDetailsSkeleton() {
 
 export function ProfileCardsSkeleton() {
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <Skeleton className="h-80 rounded-xl" />
-      <Skeleton className="h-64 rounded-xl" />
+    <div className="space-y-6">
+      <div className="grid gap-6 md:grid-cols-2 items-start">
+        {/* Profile Card */}
+        <div className="glass-card rounded-2xl p-6 space-y-5">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-5 w-14 rounded-md" />
+          </div>
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="space-y-2">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-9 w-full rounded-none" />
+            </div>
+          ))}
+          <Skeleton className="h-10 w-full rounded-full" />
+        </div>
+
+        {/* Change Password Card */}
+        <div className="glass-card rounded-2xl p-6 space-y-5">
+          <Skeleton className="h-4 w-32" />
+          {[1, 2].map((n) => (
+            <div key={n} className="space-y-2">
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-9 w-full rounded-none" />
+            </div>
+          ))}
+          <Skeleton className="h-10 w-full rounded-full" />
+        </div>
+      </div>
+
+      {/* Saved Shipping Addresses Card */}
+      <div className="glass-card rounded-2xl p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-4 w-44" />
+          <Skeleton className="h-8 w-28 rounded-lg" />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[1, 2].map((n) => (
+            <div
+              key={n}
+              className="rounded-xl border border-border bg-surface p-4 space-y-2"
+            >
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-3.5 w-40" />
+              <Skeleton className="h-3 w-48" />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
 
 export function ProfilePageSkeleton() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 space-y-6">
-      <Skeleton className="h-8 w-44" />
+    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 space-y-8">
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-4 w-80" />
+      </div>
       <ProfileCardsSkeleton />
+    </div>
+  );
+}
+
+export function WishlistGridSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {Array.from({ length: count }).map((_, idx) => (
+        <div
+          key={idx}
+          className="glass-card flex flex-col overflow-hidden rounded-2xl p-2.5 space-y-3"
+        >
+          <Skeleton className="aspect-[4/5] w-full rounded-xl" />
+          <div className="px-1.5 pb-1.5 space-y-2.5">
+            <Skeleton className="h-4 w-4/5" />
+            <Skeleton className="h-4 w-16" />
+            <div className="flex items-center gap-2 pt-1">
+              <Skeleton className="h-9 flex-1 rounded-lg" />
+              <Skeleton className="h-9 w-9 rounded-lg" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function WishlistPageSkeleton() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-4 w-80" />
+      </div>
+      <WishlistGridSkeleton count={4} />
     </div>
   );
 }
 
 export function AuthCardSkeleton({ fields = 2 }: { fields?: number }) {
   return (
-    <div className="mx-auto max-w-sm px-4 py-16 sm:px-6">
-      <div className="rounded-2xl border border-border bg-surface p-6 space-y-4">
-        <Skeleton className="h-6 w-40 mx-auto" />
+    <div className="mx-auto max-w-sm px-4 py-16 sm:px-6 space-y-6">
+      <div className="flex flex-col items-center space-y-2.5">
+        <Skeleton className="h-11 w-40 rounded-lg mb-1" />
+        <Skeleton className="h-6 w-44" />
+        <Skeleton className="h-3.5 w-56" />
+      </div>
+      <div className="glass-card rounded-2xl p-6 space-y-4 shadow-sm">
         {Array.from({ length: fields }).map((_, idx) => (
-          <Skeleton key={idx} className="h-10 w-full rounded-lg" />
+          <div key={idx} className="space-y-2">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-9 w-full rounded-none" />
+          </div>
         ))}
         <Skeleton className="h-10 w-full rounded-lg" />
+        <div className="border-t border-border pt-4">
+          <Skeleton className="h-3.5 w-44 mx-auto" />
+        </div>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { HeartIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { WishlistGridSkeleton } from "@/components/page-skeletons";
 import { EmptyState, btnPrimaryCls, btnSecondaryCls } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { showToast } from "@/lib/toast";
@@ -44,14 +45,7 @@ export default function WishlistPage() {
       </div>
 
       {loading ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className="aspect-[4/5] animate-pulse rounded-2xl border border-border bg-surface-muted"
-            />
-          ))}
-        </div>
+        <WishlistGridSkeleton count={4} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<HeartIcon className="h-5 w-5" />}
