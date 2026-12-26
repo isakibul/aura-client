@@ -53,6 +53,80 @@ const blobToBase64 = (blob: Blob) =>
     reader.readAsDataURL(blob);
   });
 
+const encodeWav16k = (buffer: AudioBuffer): { blob: Blob; peak: number } => {
+  const targetRate = 16000;
+  const source = buffer.getChannelData(0);
+  const ratio = buffer.sampleRate / targetRate;
+  const length = Math.max(1, Math.floor(source.length / ratio));
+  const pcm = new Int16Array(length);
+
+  let peak = 0;
+  for (let i = 0; i < length; i += 1) {
+    const sample = source[Math.min(source.length - 1, Math.floor(i * ratio))] || 0;
+    const abs = Math.abs(sample);
+    if (abs > peak) peak = abs;
+    const clamped = Math.max(-1, Math.min(1, sample));
+    pcm[i] = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
+  }
+
+  const wavBuffer = new ArrayBuffer(44 + pcm.length * 2);
+  const view = new DataView(wavBuffer);
+  const writeStr = (offset: number, s: string) => {
+    for (let i = 0; i < s.length; i += 1) {
+      view.setUint8(offset + i, s.charCodeAt(i));
+    }
+  };
+
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + pcm.length * 2, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // mono
+  view.setUint32(24, targetRate, true);
+  view.setUint32(28, targetRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, pcm.length * 2, true);
+
+  let offset = 44;
+  for (let i = 0; i < pcm.length; i += 1) {
+    view.setInt16(offset, pcm[i], true);
+    offset += 2;
+  }
+
+  return { blob: new Blob([wavBuffer], { type: "audio/wav" }), peak };
+};
+
+const prepareAudioForTranscribe = async (
+  rawBlob: Blob,
+  fallbackMime: string,
+): Promise<{ audioBase64: string; mimeType: string; peak: number | null }> => {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (AudioCtx) {
+      const ctx = new AudioCtx();
+      try {
+        const decoded = await ctx.decodeAudioData(await rawBlob.arrayBuffer());
+        const { blob: wavBlob, peak } = encodeWav16k(decoded);
+        const audioBase64 = await blobToBase64(wavBlob);
+        return { audioBase64, mimeType: "audio/wav", peak };
+      } finally {
+        void ctx.close().catch(() => {});
+      }
+    }
+  } catch {
+    // Fall back to original WebM blob if decodeAudioData fails
+  }
+  const audioBase64 = await blobToBase64(rawBlob);
+  return { audioBase64, mimeType: fallbackMime, peak: null };
+};
+
 export function useVoiceSpeech({
   language,
   muted,
@@ -250,12 +324,22 @@ export function useVoiceSpeech({
 
         setTranscribing(true);
         try {
-          const audioBase64 = await blobToBase64(blob);
+          const prepared = await prepareAudioForTranscribe(blob, actualMime);
+          if (prepared.peak !== null && prepared.peak < 0.002) {
+            setVoiceError(
+              "Mic recorded complete silence — check your Ubuntu/Brave microphone input device or mute switch.",
+            );
+            return;
+          }
           const res = await apiRequest<{ transcript: string }>(
             "/assistant/transcribe",
             {
               method: "POST",
-              body: { audioBase64, mimeType: actualMime, language },
+              body: {
+                audioBase64: prepared.audioBase64,
+                mimeType: prepared.mimeType,
+                language,
+              },
             },
           );
           const text = res.transcript?.trim();
