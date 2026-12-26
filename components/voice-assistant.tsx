@@ -76,7 +76,9 @@ export function VoiceAssistant() {
 
   const {
     supported,
+    recorderMode,
     listening,
+    transcribing,
     speaking,
     interimTranscript,
     voiceError,
@@ -224,12 +226,16 @@ export function VoiceAssistant() {
                   </div>
                   <p className="text-[11px] text-text-subtle">
                     {listening
-                      ? "Listening... speak now"
-                      : thinking
-                        ? "Checking catalog..."
-                        : speaking
-                          ? "Speaking..."
-                          : "Voice & personal shopper"}
+                      ? recorderMode
+                        ? "Recording... tap mic to send"
+                        : "Listening... speak now"
+                      : transcribing
+                        ? "Transcribing voice..."
+                        : thinking
+                          ? "Checking catalog..."
+                          : speaking
+                            ? "Speaking..."
+                            : "Voice & personal shopper"}
                   </p>
                 </div>
               </div>
@@ -547,13 +553,16 @@ export function VoiceAssistant() {
               {listening && (
                 <div className="flex justify-end">
                   <div className="max-w-[88%] rounded-2xl rounded-br-sm border border-brand/30 bg-accent-soft px-3.5 py-2 text-xs text-accent-text">
-                    {interimTranscript || "Listening..."}
+                    {interimTranscript ||
+                      (recorderMode
+                        ? "Recording audio... tap the red mic button to send."
+                        : "Listening...")}
                   </div>
                 </div>
               )}
 
-              {/* Thinking Indicator */}
-              {thinking && (
+              {/* Thinking / Transcribing Indicator */}
+              {(thinking || transcribing) && (
                 <div className="flex items-center gap-1.5 px-2 py-1 text-xs text-text-subtle">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent animate-bounce" />
                   <span
@@ -579,7 +588,7 @@ export function VoiceAssistant() {
               >
                 <button
                   type="button"
-                  disabled={!supported || thinking}
+                  disabled={!supported || thinking || transcribing}
                   onClick={() => {
                     if (listening) stopListening();
                     else startListening();
@@ -589,7 +598,9 @@ export function VoiceAssistant() {
                     !supported
                       ? "Voice dictation not supported in this browser"
                       : listening
-                        ? "Stop listening"
+                        ? recorderMode
+                          ? "Tap to send recording"
+                          : "Stop listening"
                         : "Tap to speak"
                   }
                   className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all cursor-pointer disabled:opacity-40 ${
@@ -607,8 +618,12 @@ export function VoiceAssistant() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={
                     listening
-                      ? "Listening to your voice..."
-                      : "Speak or type what you need..."
+                      ? recorderMode
+                        ? "Recording... tap red mic to send"
+                        : "Listening to your voice..."
+                      : transcribing
+                        ? "Transcribing your voice..."
+                        : "Speak or type what you need..."
                   }
                   className="flex-1 rounded-none border-0 border-b border-border-strong bg-transparent px-1 py-2 text-xs text-text placeholder:text-text-subtle focus:border-brand focus:outline-none"
                 />
