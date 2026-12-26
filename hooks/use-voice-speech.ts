@@ -270,6 +270,9 @@ export function useVoiceSpeech({
             .webkitAudioContext;
         if (AudioCtx) {
           const audioCtx = new AudioCtx();
+          if (audioCtx.state === "suspended") {
+            await audioCtx.resume().catch(() => {});
+          }
           audioCtxRef.current = audioCtx;
           const source = audioCtx.createMediaStreamSource(stream);
           const analyser = audioCtx.createAnalyser();
@@ -282,6 +285,7 @@ export function useVoiceSpeech({
           let baselineSum = 0;
           let baselineCount = 0;
           let ambientFloor = 0.008;
+          let sawNonZeroSample = false;
 
           const CALIBRATION_MS = 320;
           const SILENCE_DURATION_MS = 1200;
@@ -294,12 +298,20 @@ export function useVoiceSpeech({
               return;
             }
 
+            if (audioCtx.state === "suspended") {
+              void audioCtx.resume().catch(() => {});
+              return;
+            }
+
             analyser.getFloatTimeDomainData(data);
             let sumSq = 0;
             for (let i = 0; i < data.length; i += 1) {
               sumSq += data[i] * data[i];
             }
             const rms = Math.sqrt(sumSq / data.length);
+            if (rms > 0.0001) {
+              sawNonZeroSample = true;
+            }
             const now = Date.now();
             const elapsed = now - startedAt;
 
@@ -307,12 +319,12 @@ export function useVoiceSpeech({
             if (elapsed <= CALIBRATION_MS) {
               baselineSum += rms;
               baselineCount += 1;
-              ambientFloor = Math.min(0.04, baselineSum / baselineCount);
+              ambientFloor = Math.min(0.03, baselineSum / baselineCount);
               return;
             }
 
-            const speechThreshold = Math.max(0.014, ambientFloor * 2.1);
-            const silenceThreshold = Math.max(0.01, ambientFloor * 1.45);
+            const speechThreshold = Math.max(0.012, ambientFloor * 1.9);
+            const silenceThreshold = Math.max(0.008, ambientFloor * 1.35);
 
             if (rms >= speechThreshold) {
               speechDetected = true;
@@ -332,10 +344,12 @@ export function useVoiceSpeech({
             }
 
             if (
-              (!speechDetected && now - startedAt >= NO_SPEECH_TIMEOUT_MS) ||
+              (sawNonZeroSample &&
+                !speechDetected &&
+                now - startedAt >= NO_SPEECH_TIMEOUT_MS) ||
               now - startedAt >= MAX_RECORDING_MS
             ) {
-              if (!speechDetected) {
+              if (!speechDetected && sawNonZeroSample) {
                 stoppedBySilenceTimeout = true;
               }
               stopVad();
@@ -359,30 +373,37 @@ export function useVoiceSpeech({
     }
   }, [language, stopMediaTracks, stopSpeaking]);
 
-  const stopListening = useCallback(() => {
-    manualStopRef.current = true;
-    if (restartTimerRef.current) {
-      clearTimeout(restartTimerRef.current);
-      restartTimerRef.current = null;
-    }
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
-      try {
-        mediaRecorderRef.current.stop();
-      } catch {
-        stopMediaTracks();
-        setListening(false);
+  const stopListening = useCallback(
+    (sendRecording = false) => {
+      manualStopRef.current = !sendRecording;
+      if (restartTimerRef.current) {
+        clearTimeout(restartTimerRef.current);
+        restartTimerRef.current = null;
       }
-      return;
-    }
+      if (
+        mediaRecorderRef.current &&
+        mediaRecorderRef.current.state !== "inactive"
+      ) {
+        stopVad();
+        try {
+          mediaRecorderRef.current.stop();
+        } catch {
+          stopMediaTracks();
+          setListening(false);
+        }
+        return;
+      }
 
-    try {
-      recognitionRef.current?.stop();
-    } catch {
-      // ignore
-    }
-    setListening(false);
-    setInterimTranscript("");
-  }, [stopMediaTracks]);
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      setListening(false);
+      setInterimTranscript("");
+    },
+    [stopMediaTracks, stopVad],
+  );
 
   const startListening = useCallback(() => {
     manualStopRef.current = false;

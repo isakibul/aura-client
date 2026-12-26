@@ -390,7 +390,7 @@ export function VoiceAssistant() {
             disabled={!supported || thinking || transcribing}
             onClick={() => {
               setShowBubble(true);
-              if (listening) stopListening();
+              if (listening) stopListening(true);
               else startListening();
             }}
             aria-label={listening ? "Stop listening" : "Start speaking"}
