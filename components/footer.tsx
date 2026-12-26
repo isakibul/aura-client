@@ -22,11 +22,8 @@ export function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
         {/* Brand & Trust */}
         <div className="lg:col-span-4 space-y-4">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <VelocityLogo className="h-7 w-7" />
-            <span className="text-base font-semibold tracking-tight text-text">
-              Velocity
-            </span>
+          <Link href="/" className="inline-flex items-center">
+            <VelocityLogo className="h-7" />
           </Link>
           <p className="text-xs text-text-muted leading-relaxed max-w-xs">
             Curated workspace hardware, studio audio, and everyday desk

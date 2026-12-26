@@ -1,23 +1,20 @@
 type IconProps = { className?: string };
 
-export function VelocityLogo({ className = "h-8 w-8" }: IconProps) {
+export function VelocityLogo({ className = "h-7" }: IconProps) {
   return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#234175] via-[#162d54] to-[#081226] text-white ring-1 ring-blue-300/20 shadow-xs ${className}`}
-      aria-hidden="true"
-    >
-      <svg
-        className="h-[58%] w-[58%]"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M4.5 5 12 19.5 19.5 5" />
-        <path d="M8.8 5 12 11.4 15.2 5" />
-      </svg>
+    <span className={`inline-flex shrink-0 items-center ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo_light.png"
+        alt="Velocity"
+        className="h-full w-auto object-contain block dark:hidden"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo_dark.png"
+        alt="Velocity"
+        className="h-full w-auto object-contain hidden dark:block"
+      />
     </span>
   );
 }
