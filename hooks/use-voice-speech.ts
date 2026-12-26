@@ -55,17 +55,32 @@ const blobToBase64 = (blob: Blob) =>
 
 const encodeWav16k = (buffer: AudioBuffer): { blob: Blob; peak: number } => {
   const targetRate = 16000;
-  const source = buffer.getChannelData(0);
+  const numChannels = Math.max(1, buffer.numberOfChannels);
+  const channels = Array.from({ length: numChannels }, (_, c) =>
+    buffer.getChannelData(c),
+  );
   const ratio = buffer.sampleRate / targetRate;
-  const length = Math.max(1, Math.floor(source.length / ratio));
-  const pcm = new Int16Array(length);
+  const length = Math.max(1, Math.floor(channels[0].length / ratio));
+  const mixed = new Float32Array(length);
 
   let peak = 0;
   for (let i = 0; i < length; i += 1) {
-    const sample = source[Math.min(source.length - 1, Math.floor(i * ratio))] || 0;
+    const srcIdx = Math.min(channels[0].length - 1, Math.floor(i * ratio));
+    let sum = 0;
+    for (let c = 0; c < numChannels; c += 1) {
+      sum += channels[c][srcIdx] || 0;
+    }
+    const sample = sum / numChannels;
+    mixed[i] = sample;
     const abs = Math.abs(sample);
     if (abs > peak) peak = abs;
-    const clamped = Math.max(-1, Math.min(1, sample));
+  }
+
+  // Normalize quiet laptop mics (e.g. 33% OS gain) up to crisp level, capped at 12x
+  const gain = peak > 0.005 && peak < 0.7 ? Math.min(12, 0.8 / peak) : 1;
+  const pcm = new Int16Array(length);
+  for (let i = 0; i < length; i += 1) {
+    const clamped = Math.max(-1, Math.min(1, mixed[i] * gain));
     pcm[i] = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
   }
 
